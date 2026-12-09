@@ -903,6 +903,58 @@ namespace imgsaver
             if (BrowserTabs.Items.Count == 0) _ = AddNewTab();
             SaveSession();
         }
+        private void BtnShareQrCode_Click(object? sender, RoutedEventArgs e)
+        {
+            if (PopShareQrCode == null) return;
+
+            if (PopShareQrCode.IsOpen)
+            {
+                PopShareQrCode.IsOpen = false;
+                return;
+            }
+
+            string url = GetCurrentBrowser()?.Source?.ToString() ?? "";
+            if (string.IsNullOrWhiteSpace(url) || url.Equals("about:blank", StringComparison.OrdinalIgnoreCase))
+                url = TxtUrl?.Text?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(url) || url.Equals("about:blank", StringComparison.OrdinalIgnoreCase))
+            {
+                UpdateStatus("لینکی برای تولید QR Code وجود ندارد.", "QR Code");
+                return;
+            }
+
+            try
+            {
+                ImgQrCode.Source = QrCodeGenerator.GenerateBitmap(url, 260);
+                TxtQrUrlPreview.Text = url;
+                PopShareQrCode.Tag = url;
+                PopShareQrCode.IsOpen = true;
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"خطا در تولید QR Code: {ex.Message}", "QR Code");
+            }
+        }
+
+        private void BtnCloseQrPopup_Click(object? sender, RoutedEventArgs e)
+        {
+            if (PopShareQrCode != null)
+                PopShareQrCode.IsOpen = false;
+        }
+
+        private void BtnCopyQrUrl_Click(object? sender, RoutedEventArgs e)
+        {
+            if (PopShareQrCode?.Tag is string url && !string.IsNullOrWhiteSpace(url))
+            {
+                try
+                {
+                    System.Windows.Clipboard.SetText(url);
+                    UpdateStatus("لینک کپی شد.", "QR Code");
+                }
+                catch { }
+            }
+        }
+
         private void BtnAddBookmark_Click(object? sender, RoutedEventArgs e)
         {
             var browser = GetCurrentBrowser();

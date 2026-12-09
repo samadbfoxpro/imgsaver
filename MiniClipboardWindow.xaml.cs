@@ -843,6 +843,7 @@ namespace imgsaver
                             _capturedImages.Add(new CapturedImageInfo { Bitmap = bitmap, OriginalPath = filePath });
                             _hasImage = true;
                             UpdateImagePreviews();
+                            MiniClipSoundPlayer.PlayIfEnabled();
                             UpdateState();
                             CheckAutoSaveTrigger();
                         });
@@ -883,6 +884,7 @@ namespace imgsaver
                 _capturedImages.Add(new CapturedImageInfo { Bitmap = bitmap, OriginalPath = filePath });
                 _hasImage = true;
                 UpdateImagePreviews();
+                MiniClipSoundPlayer.PlayIfEnabled();
                 UpdateState();
                 CheckAutoSaveTrigger();
             }
@@ -1174,6 +1176,7 @@ namespace imgsaver
                             _capturedImages.Add(new CapturedImageInfo { Bitmap = finalPreview, OriginalPath = null });
                             _hasImage = true;
                             UpdateImagePreviews();
+                            MiniClipSoundPlayer.PlayIfEnabled();
                             UpdateState();
                             CheckAutoSaveTrigger();
                         }

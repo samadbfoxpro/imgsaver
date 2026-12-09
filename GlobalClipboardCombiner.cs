@@ -72,11 +72,17 @@ namespace imgsaver
 
         private static void OnClipboardUpdate()
         {
+            _ = ProcessClipboardUpdateAsync();
+        }
+
+        private static async System.Threading.Tasks.Task ProcessClipboardUpdateAsync()
+        {
             if (_isProcessing) return;
+            _isProcessing = true;
 
             try
             {
-                var combinerData = PromptCombinerStore.Load();
+                var combinerData = await System.Threading.Tasks.Task.Run(() => PromptCombinerStore.Load());
                 if (combinerData == null || !combinerData.IsEnabled)
                 {
                     if (AppLogManager.IsRecording)
@@ -113,7 +119,7 @@ namespace imgsaver
                     }
                 }
 
-                string rawText = SafeClipboardGetText();
+                string rawText = await SafeClipboardGetTextAsync();
                 if (string.IsNullOrWhiteSpace(rawText)) return;
 
                 // Ignore if marked with zero-width space (already combined by any component)
@@ -198,8 +204,7 @@ namespace imgsaver
 
                 if (!string.IsNullOrWhiteSpace(combined) && combined != text)
                 {
-                    _isProcessing = true;
-                    SafeClipboardSetText(combined + "\u200B");
+                    await SafeClipboardSetTextAsync(combined + "\u200B");
                     CursorBadgeNotification.ShowCombiner("⚡ Combined!");
 
                     AppLogManager.Log("Combiner", "ترکیب پرامپت با موفقیت انجام شد", 
@@ -238,7 +243,7 @@ namespace imgsaver
             }
         }
 
-        private static string SafeClipboardGetText()
+        private static async System.Threading.Tasks.Task<string> SafeClipboardGetTextAsync()
         {
             for (int i = 0; i < 8; i++)
             {
@@ -252,13 +257,13 @@ namespace imgsaver
                 }
                 catch
                 {
-                    System.Threading.Thread.Sleep(20);
+                    await System.Threading.Tasks.Task.Delay(20);
                 }
             }
             return string.Empty;
         }
 
-        private static void SafeClipboardSetText(string text)
+        private static async System.Threading.Tasks.Task SafeClipboardSetTextAsync(string text)
         {
             for (int i = 0; i < 8; i++)
             {
@@ -270,7 +275,7 @@ namespace imgsaver
                 }
                 catch
                 {
-                    System.Threading.Thread.Sleep(20);
+                    await System.Threading.Tasks.Task.Delay(20);
                 }
             }
         }

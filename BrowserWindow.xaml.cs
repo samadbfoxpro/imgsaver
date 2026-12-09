@@ -126,21 +126,25 @@ namespace imgsaver
             {
                 UpdateSplitViewPopupsVisibility(false);
                 OnBrowserWindowVisibilityChanged(false);
+                if (PopShareQrCode != null) PopShareQrCode.IsOpen = false;
             };
             this.LocationChanged += (s, e) =>
             {
                 RefreshSplitViewPopupsPosition();
                 RepositionBaseCombinerPopup();
+                if (PopShareQrCode != null && PopShareQrCode.IsOpen) PopShareQrCode.IsOpen = false;
             };
             this.SizeChanged += (s, e) =>
             {
                 RefreshSplitViewPopupsPosition();
                 RepositionBaseCombinerPopup();
+                if (PopShareQrCode != null && PopShareQrCode.IsOpen) PopShareQrCode.IsOpen = false;
             };
             this.Closing += (s, e) =>
             {
                 _netTimer?.Stop();
                 if (PopInlineBaseCombiner != null) PopInlineBaseCombiner.IsOpen = false;
+                if (PopShareQrCode != null) PopShareQrCode.IsOpen = false;
             };
             _browserInputRecorder.OnStopRequested += StopBrowserRecordingAndSave;
 

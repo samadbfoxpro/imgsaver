@@ -265,18 +265,153 @@
                                 </TextBox.Style>
                             </TextBox>
 
-                            <!-- Bookmark Current Page Star Button -->
-                            <Button x:Name="BtnAddBookmark"
-                                    Grid.Column="2"
-                                    Style="{StaticResource NavIconButton}"
-                                    Width="28" Height="28"
-                                    Click="BtnAddBookmark_Click"
-                                    ToolTip="افزودن به بوک‌مارک‌ها (Ctrl+D)">
-                                <Path Data="{StaticResource IconStarOutline}"
-                                      Fill="#949BA4"
-                                      Width="14" Height="14"
-                                      Stretch="Uniform"/>
-                            </Button>
+                            <!-- Inline Address Bar Actions: QR Share & Bookmark -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnShareQrCode"
+                                        Style="{StaticResource NavIconButton}"
+                                        Width="28" Height="28"
+                                        Margin="0,0,2,0"
+                                        Click="BtnShareQrCode_Click"
+                                        ToolTip="اشتراک‌گذاری لینک با QR Code">
+                                    <Path Data="M3,3H9V9H3V3M5,5V7H7V5H5M3,11H9V17H3V11M5,13V15H7V13H5M11,3H17V9H11V3M13,5V7H15V5H13M11,11H13V13H11V11M15,11H17V13H15V11M13,13H15V15H13V13M11,15H13V17H11V15M15,15H17V17H15V15Z"
+                                          Fill="#949BA4"
+                                          Width="14" Height="14"
+                                          Stretch="Uniform"/>
+                                </Button>
+
+                                <!-- Bookmark Current Page Star Button -->
+                                <Button x:Name="BtnAddBookmark"
+                                        Style="{StaticResource NavIconButton}"
+                                        Width="28" Height="28"
+                                        Click="BtnAddBookmark_Click"
+                                        ToolTip="افزودن به بوک‌مارک‌ها (Ctrl+D)">
+                                    <Path Data="{StaticResource IconStarOutline}"
+                                          Fill="#949BA4"
+                                          Width="14" Height="14"
+                                          Stretch="Uniform"/>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Compact QR Code Share Popup -->
+                            <Popup x:Name="PopShareQrCode"
+                                   PlacementTarget="{Binding ElementName=BtnShareQrCode}"
+                                   Placement="Bottom"
+                                   HorizontalOffset="-220"
+                                   VerticalOffset="8"
+                                   StaysOpen="True"
+                                   AllowsTransparency="True"
+                                   PopupAnimation="Fade">
+                                <Border Background="#1E1F24"
+                                        BorderBrush="#363B48"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="14"
+                                        Width="268">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="6" Opacity="0.55"/>
+                                    </Border.Effect>
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="M3,3H9V9H3V3M5,5V7H7V5H5M3,11H9V17H3V11M5,13V15H7V13H5M11,3H17V9H11V3M13,5V7H15V5H13M11,11H13V13H11V11M15,11H17V13H15V11M13,13H15V15H13V13M11,15H13V17H11V15M15,15H17V17H15V15Z"
+                                                      Fill="#38BDF8" Width="14" Height="14" Stretch="Uniform" Margin="0,0,7,0"/>
+                                                <TextBlock Text="اشتراک‌گذاری با QR Code" FontSize="12.5" FontWeight="Bold" Foreground="#F2F3F5"/>
+                                            </StackPanel>
+                                            <Button HorizontalAlignment="Right"
+                                                    Click="BtnCloseQrPopup_Click"
+                                                    Width="24" Height="24"
+                                                    Background="#2B2D35"
+                                                    BorderThickness="0"
+                                                    Foreground="#CBD5E1"
+                                                    Cursor="Hand"
+                                                    ToolTip="بستن">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12">
+                                                            <TextBlock Text="✕" FontSize="11" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#EF4444"/>
+                                                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+
+                                        <Border Background="#FFFFFF" CornerRadius="10" Padding="8" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                            <Image x:Name="ImgQrCode"
+                                                   Width="196" Height="196"
+                                                   RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                        </Border>
+
+                                        <TextBlock x:Name="TxtQrUrlPreview"
+                                                   Text=""
+                                                   FontSize="10.5"
+                                                   Foreground="#94A3B8"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   HorizontalAlignment="Center"
+                                                   MaxWidth="236"
+                                                   FlowDirection="LeftToRight"
+                                                   Margin="0,0,0,10"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0"
+                                                    Content="کپی لینک"
+                                                    Click="BtnCopyQrUrl_Click"
+                                                    Height="30"
+                                                    Background="#2563EB"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    FontSize="11.5"
+                                                    FontWeight="SemiBold"
+                                                    Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="7">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#3B82F6"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button Grid.Column="2"
+                                                    Content="بستن"
+                                                    Click="BtnCloseQrPopup_Click"
+                                                    Width="68" Height="30"
+                                                    Background="#2B2D35"
+                                                    Foreground="#E2E8F0"
+                                                    BorderThickness="0"
+                                                    FontSize="11.5"
+                                                    Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="7">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#3A3D48"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
                         </Grid>
                     </Border>
 

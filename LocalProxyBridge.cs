@@ -128,7 +128,9 @@ namespace imgsaver
                     }
 
                     var settings = GetCachedSettings();
-                    TcpClient targetClient = new TcpClient();
+                    using TcpClient targetClient = new TcpClient();
+                    client.NoDelay = true;
+                    targetClient.NoDelay = true;
 
 
                     bool useUpstream = false;
@@ -227,7 +229,7 @@ namespace imgsaver
                             await targetStream.FlushAsync();
                         }
 
-                        await TunnelAsync(clientStream, targetStream);
+                        await TunnelAsync(client, targetClient, clientStream, targetStream);
                     }
                     else
                     {
@@ -247,7 +249,7 @@ namespace imgsaver
                             await targetStream.FlushAsync();
                         }
 
-                        await TunnelAsync(clientStream, targetStream);
+                        await TunnelAsync(client, targetClient, clientStream, targetStream);
                     }
                 }
                 catch
@@ -257,14 +259,14 @@ namespace imgsaver
             }
         }
 
-        private async Task TunnelAsync(NetworkStream clientStream, NetworkStream targetStream)
+        private async Task TunnelAsync(TcpClient client, TcpClient targetClient, NetworkStream clientStream, NetworkStream targetStream)
         {
-            var task1 = CopyStreamAsync(clientStream, targetStream);
-            var task2 = CopyStreamAsync(targetStream, clientStream);
-            await Task.WhenAny(task1, task2);
+            var task1 = CopyStreamAsync(clientStream, targetStream, targetClient);
+            var task2 = CopyStreamAsync(targetStream, clientStream, client);
+            await Task.WhenAll(task1, task2);
         }
 
-        private async Task CopyStreamAsync(NetworkStream input, NetworkStream output)
+        private async Task CopyStreamAsync(NetworkStream input, NetworkStream output, TcpClient outputClient)
         {
             byte[] buffer = new byte[16384];
             int read;
@@ -275,10 +277,14 @@ namespace imgsaver
                     await output.WriteAsync(buffer, 0, read);
                     await output.FlushAsync();
                 }
+
+                // Propagate clean EOF half-close without aborting the reverse direction
+                try { outputClient.Client.Shutdown(SocketShutdown.Send); } catch { }
             }
             catch
             {
                 // Disconnected
+                try { outputClient.Close(); } catch { }
             }
         }
         /// <summary>

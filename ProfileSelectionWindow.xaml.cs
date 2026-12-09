@@ -51,7 +51,11 @@ namespace imgsaver
 
             _currentViewMode = ProfileManager.ProfileViewMode;
 
-            Loaded += (s, e) => DwmHelper.UseImmersiveDarkMode(this);
+            Loaded += (s, e) =>
+            {
+                DwmHelper.UseImmersiveDarkMode(this);
+                ApplyViewModeUI();
+            };
             KeyDown += ProfileSelectionWindow_KeyDown;
 
             PopulateColorPicker();
@@ -232,10 +236,79 @@ namespace imgsaver
 
         private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
         {
-            var parentObj = VisualTreeHelper.GetParent(child);
-            if (parentObj == null) return null;
-            if (parentObj is T parent) return parent;
-            return FindVisualParent<T>(parentObj);
+            DependencyObject? current = child;
+            while (current != null)
+            {
+                if (current is Visual || current is System.Windows.Media.Media3D.Visual3D)
+                {
+                    var parentObj = VisualTreeHelper.GetParent(current);
+                    if (parentObj is T parent) return parent;
+                    current = parentObj;
+                }
+                else if (current is FrameworkContentElement fce)
+                {
+                    if (fce.Parent is T parent) return parent;
+                    current = fce.Parent;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            return null;
+        }
+
+        private async void PopulateAvatarVisualAsync(Border avatarCircle, BrowserProfile profile, double iconSize, double avatarSize)
+        {
+            var vectorPath = new System.Windows.Shapes.Path
+            {
+                Data = ProfileVectorHelper.GetGeometry(profile.Icon),
+                Fill = MediaBrushes.White,
+                Width = iconSize,
+                Height = iconSize,
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = System.Windows.VerticalAlignment.Center
+            };
+            avatarCircle.Child = vectorPath;
+
+            if (string.IsNullOrWhiteSpace(profile.CustomImagePath))
+                return;
+
+            string imgPath = profile.CustomImagePath!;
+            var bi = await System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    if (!System.IO.File.Exists(imgPath))
+                        return null;
+
+                    var img = new System.Windows.Media.Imaging.BitmapImage();
+                    img.BeginInit();
+                    img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    img.UriSource = new Uri(imgPath);
+                    img.EndInit();
+                    img.Freeze();
+                    return img;
+                }
+                catch
+                {
+                    return null;
+                }
+            });
+
+            if (bi != null)
+            {
+                avatarCircle.Child = new System.Windows.Controls.Image
+                {
+                    Source = bi,
+                    Width = avatarSize,
+                    Height = avatarSize,
+                    Stretch = Stretch.UniformToFill,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                    VerticalAlignment = System.Windows.VerticalAlignment.Center
+                };
+            }
         }
 
         private Border CreateProfileListItem(BrowserProfile profile, bool canDelete)
@@ -264,9 +337,13 @@ namespace imgsaver
                 border.Background = new SolidColorBrush((MediaColor)MediaColorConverter.ConvertFromString("#2B2D30"));
                 border.BorderBrush = new SolidColorBrush((MediaColor)MediaColorConverter.ConvertFromString("#36393E"));
             };
-            border.MouseLeftButtonDown += (s, e) =>
+            border.MouseLeftButtonUp += (s, e) =>
             {
-                if (!_isDragging) LaunchWithProfile(profile);
+                if (!_isDragging && _draggedProfile == profile)
+                {
+                    _draggedProfile = null;
+                    LaunchWithProfile(profile);
+                }
             };
 
             AttachDragDropEvents(border, profile);
@@ -292,49 +369,7 @@ namespace imgsaver
                 ClipToBounds = true
             };
 
-            bool hasImg = !string.IsNullOrWhiteSpace(profile.CustomImagePath) && System.IO.File.Exists(profile.CustomImagePath);
-            if (hasImg)
-            {
-                try
-                {
-                    var bi = new System.Windows.Media.Imaging.BitmapImage();
-                    bi.BeginInit();
-                    bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                    bi.UriSource = new Uri(profile.CustomImagePath!);
-                    bi.EndInit();
-                    bi.Freeze();
-
-                    var img = new System.Windows.Controls.Image
-                    {
-                        Source = bi,
-                        Width = 40,
-                        Height = 40,
-                        Stretch = Stretch.UniformToFill,
-                        HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                        VerticalAlignment = System.Windows.VerticalAlignment.Center
-                    };
-                    avatarCircle.Child = img;
-                }
-                catch
-                {
-                    hasImg = false;
-                }
-            }
-
-            if (!hasImg)
-            {
-                var vectorPath = new System.Windows.Shapes.Path
-                {
-                    Data = ProfileVectorHelper.GetGeometry(profile.Icon),
-                    Fill = MediaBrushes.White,
-                    Width = 20,
-                    Height = 20,
-                    Stretch = Stretch.Uniform,
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                    VerticalAlignment = System.Windows.VerticalAlignment.Center
-                };
-                avatarCircle.Child = vectorPath;
-            }
+            PopulateAvatarVisualAsync(avatarCircle, profile, iconSize: 20, avatarSize: 40);
 
             Grid.SetColumn(avatarCircle, 0);
             grid.Children.Add(avatarCircle);
@@ -441,9 +476,13 @@ namespace imgsaver
                 border.Background = new SolidColorBrush((MediaColor)MediaColorConverter.ConvertFromString("#2B2D30"));
                 border.BorderBrush = new SolidColorBrush((MediaColor)MediaColorConverter.ConvertFromString("#36393E"));
             };
-            border.MouseLeftButtonDown += (s, e) =>
+            border.MouseLeftButtonUp += (s, e) =>
             {
-                if (!_isDragging) LaunchWithProfile(profile);
+                if (!_isDragging && _draggedProfile == profile)
+                {
+                    _draggedProfile = null;
+                    LaunchWithProfile(profile);
+                }
             };
 
             AttachDragDropEvents(border, profile);
@@ -521,49 +560,7 @@ namespace imgsaver
                 ClipToBounds = true
             };
 
-            bool hasImg = !string.IsNullOrWhiteSpace(profile.CustomImagePath) && System.IO.File.Exists(profile.CustomImagePath);
-            if (hasImg)
-            {
-                try
-                {
-                    var bi = new System.Windows.Media.Imaging.BitmapImage();
-                    bi.BeginInit();
-                    bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                    bi.UriSource = new Uri(profile.CustomImagePath!);
-                    bi.EndInit();
-                    bi.Freeze();
-
-                    var img = new System.Windows.Controls.Image
-                    {
-                        Source = bi,
-                        Width = 68,
-                        Height = 68,
-                        Stretch = Stretch.UniformToFill,
-                        HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                        VerticalAlignment = System.Windows.VerticalAlignment.Center
-                    };
-                    avatarCircle.Child = img;
-                }
-                catch
-                {
-                    hasImg = false;
-                }
-            }
-
-            if (!hasImg)
-            {
-                var vectorPath = new System.Windows.Shapes.Path
-                {
-                    Data = ProfileVectorHelper.GetGeometry(profile.Icon),
-                    Fill = MediaBrushes.White,
-                    Width = 32,
-                    Height = 32,
-                    Stretch = Stretch.Uniform,
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                    VerticalAlignment = System.Windows.VerticalAlignment.Center
-                };
-                avatarCircle.Child = vectorPath;
-            }
+            PopulateAvatarVisualAsync(avatarCircle, profile, iconSize: 32, avatarSize: 68);
 
             stack.Children.Add(avatarCircle);
 

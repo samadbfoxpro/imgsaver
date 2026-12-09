@@ -220,7 +220,7 @@ namespace imgsaver
                 return;
             }
 
-            if (IsHostNoCached(uri) || e.Request.Method != "GET") return;
+            if (IsHostNoCached(uri) || IsComfyUiViewUri(uri) || e.Request.Method != "GET") return;
             if (IsCacheableRequest(ctx, lowerUri))
             {
                 string? cachePath = GetCacheFilePath(uri);
@@ -254,17 +254,6 @@ namespace imgsaver
             string lowerUri = uri.ToLowerInvariant();
             long size = 0;
             if (e.Response.Headers.Contains("Content-Length")) { long.TryParse(e.Response.Headers.GetHeader("Content-Length"), out size); }
-            if (size <= 0)
-            {
-                try
-                {
-                    using (var content = await e.Response.GetContentAsync())
-                    {
-                        if (content != null) size = content.Length;
-                    }
-                }
-                catch { }
-            }
 
             if (BrowserDiagnosticLogger.IsEnabled && e.Response != null)
             {
@@ -322,8 +311,9 @@ namespace imgsaver
             try
             {
                 bool isImage = IsImageResponse(response);
-                bool shouldImportImage = isImage && !IsComfyUiTransientImageUri(uri);
-                if (ShouldSkipDiskCache(response, contentLength))
+                bool autoImportEnabled = _currentSettings?.AutoImportImagesToMiniClip ?? true;
+                bool shouldImportImage = isImage && autoImportEnabled && !IsComfyUiTransientImageUri(uri);
+                if (IsComfyUiViewUri(uri) || ShouldSkipDiskCache(response, contentLength))
                 {
                     if (shouldImportImage)
                         await SaveTemporaryImageImportAsync(coreWebView2, uri, response);
@@ -373,14 +363,24 @@ namespace imgsaver
             catch { }
         }
 
-        private bool IsComfyUiTransientImageUri(string uri)
+        private static bool IsComfyUiViewUri(string uri)
         {
             try
             {
                 var parsedUri = new Uri(uri);
                 string path = parsedUri.AbsolutePath.TrimEnd('/').ToLowerInvariant();
-                if (!path.EndsWith("/view") && !path.EndsWith("/api/view")) return false;
+                return path.EndsWith("/view") || path.EndsWith("/api/view");
+            }
+            catch { return false; }
+        }
 
+        private bool IsComfyUiTransientImageUri(string uri)
+        {
+            try
+            {
+                if (!IsComfyUiViewUri(uri)) return false;
+
+                var parsedUri = new Uri(uri);
                 var query = ParseQueryString(parsedUri.Query);
                 query.TryGetValue("type", out string? type);
                 query.TryGetValue("filename", out string? filename);
@@ -607,10 +607,13 @@ namespace imgsaver
         private async Task<string> DownloadImageForManualImportAsync(CoreWebView2? coreWebView2, string uri)
         {
             Directory.CreateDirectory(_miniClipImportFolder);
-            string extension = GetImageExtensionFromUri(uri);
-            string tempPath = Path.Combine(_miniClipImportFolder, $"{CreateStableHash(uri)}_manual_{DateTime.UtcNow:yyyyMMddHHmmssfff}{extension}");
 
-            using var client = new System.Net.Http.HttpClient();
+            using var handler = new System.Net.Http.HttpClientHandler
+            {
+                Proxy = new System.Net.WebProxy($"http://127.0.0.1:{ProxyBridge.Port}"),
+                UseProxy = true
+            };
+            using var client = new System.Net.Http.HttpClient(handler);
             var headers = await GetDownloadHeadersAsync(coreWebView2, uri);
             if (headers != null)
             {
@@ -624,6 +627,12 @@ namespace imgsaver
             string contentType = response.Content.Headers.ContentType?.MediaType ?? "";
             if (!contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The selected resource is not an image.");
+
+            string extension = GetExtensionFromContentType(contentType);
+            if (string.IsNullOrEmpty(extension))
+                extension = GetImageExtensionFromUri(uri);
+
+            string tempPath = Path.Combine(_miniClipImportFolder, $"{CreateStableHash(uri)}_manual_{DateTime.UtcNow:yyyyMMddHHmmssfff}{extension}");
 
             await using var output = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
             await response.Content.CopyToAsync(output);
@@ -967,17 +976,39 @@ namespace imgsaver
 
         private bool IsCacheableExtension(string uri) => IsStaticAssetExtension(uri);
 
-        private bool IsStaticAssetExtension(string uri) =>
-            uri.Contains(".js") || uri.Contains(".mjs") || uri.Contains(".css") ||
-            uri.Contains(".woff2") || uri.Contains(".woff") ||
-            uri.Contains(".ttf") || uri.Contains(".otf") || uri.Contains(".eot") ||
-            uri.Contains(".wasm") || uri.Contains(".json") ||
-            uri.Contains(".svg") || uri.Contains(".webp") ||
-            uri.Contains(".png") || uri.Contains(".jpg") ||
-            uri.Contains(".jpeg") || uri.Contains(".gif") ||
-            uri.Contains(".avif") || uri.Contains(".ico") ||
-            uri.Contains(".mp4") || uri.Contains(".webm") ||
-            uri.Contains(".mp3") || uri.Contains(".m4a");
+        private static string GetUrlPathWithoutQuery(string uri)
+        {
+            int queryIdx = uri.IndexOf('?');
+            int hashIdx = uri.IndexOf('#');
+            int cutIdx = (queryIdx >= 0 && hashIdx >= 0) ? Math.Min(queryIdx, hashIdx) : Math.Max(queryIdx, hashIdx);
+            return cutIdx >= 0 ? uri.Substring(0, cutIdx) : uri;
+        }
+
+        private bool IsStaticAssetExtension(string uri)
+        {
+            string path = GetUrlPathWithoutQuery(uri);
+            return path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".woff2", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".woff", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".otf", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".eot", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".wasm", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".avif", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".webm", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase);
+        }
         private bool IsImageContext(CoreWebView2WebResourceContext ctx, string uri) => ctx == CoreWebView2WebResourceContext.Image || uri.EndsWith(".jpg") || uri.EndsWith(".png") || uri.EndsWith(".webp") || uri.EndsWith(".gif");
         private bool IsMediaContext(CoreWebView2WebResourceContext ctx, string uri) => ctx == CoreWebView2WebResourceContext.Media || uri.EndsWith(".mp4") || uri.EndsWith(".webm") || uri.EndsWith(".mp3");
 
@@ -1067,33 +1098,39 @@ namespace imgsaver
         {
             try
             {
-                string contentType = GetContentType(response).ToLowerInvariant();
-                return contentType switch
-                {
-                    "application/javascript" => ".js",
-                    "text/javascript" => ".js",
-                    "text/css" => ".css",
-                    "application/wasm" => ".wasm",
-                    "application/json" => ".json",
-                    "font/woff2" => ".woff2",
-                    "font/woff" => ".woff",
-                    "application/font-woff" => ".woff",
-                    "application/font-woff2" => ".woff2",
-                    "application/x-font-ttf" => ".ttf",
-                    "font/ttf" => ".ttf",
-                    "font/otf" => ".otf",
-                    "image/jpeg" => ".jpg",
-                    "image/png" => ".png",
-                    "image/webp" => ".webp",
-                    "image/gif" => ".gif",
-                    "image/bmp" => ".bmp",
-                    "image/tiff" => ".tiff",
-                    "image/avif" => ".avif",
-                    "image/svg+xml" => ".svg",
-                    _ => ""
-                };
+                return GetExtensionFromContentType(GetContentType(response));
             }
             catch { return ""; }
+        }
+
+        private static string GetExtensionFromContentType(string contentType)
+        {
+            return (contentType ?? "").Trim().ToLowerInvariant() switch
+            {
+                "application/javascript" => ".js",
+                "text/javascript" => ".js",
+                "text/css" => ".css",
+                "application/wasm" => ".wasm",
+                "application/json" => ".json",
+                "font/woff2" => ".woff2",
+                "font/woff" => ".woff",
+                "application/font-woff" => ".woff",
+                "application/font-woff2" => ".woff2",
+                "application/x-font-ttf" => ".ttf",
+                "font/ttf" => ".ttf",
+                "font/otf" => ".otf",
+                "image/jpeg" => ".jpg",
+                "image/jpg" => ".jpg",
+                "image/png" => ".png",
+                "image/x-png" => ".png",
+                "image/webp" => ".webp",
+                "image/gif" => ".gif",
+                "image/bmp" => ".bmp",
+                "image/tiff" => ".tiff",
+                "image/avif" => ".avif",
+                "image/svg+xml" => ".svg",
+                _ => ""
+            };
         }
 
         private string GetMimeType(CoreWebView2WebResourceContext ctx, string uri)

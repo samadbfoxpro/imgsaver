@@ -155,19 +155,19 @@ namespace imgsaver
                 var contextMenu = new WinForms.ContextMenuStrip();
 
                 var itemOpenMain = new WinForms.ToolStripMenuItem("📱 Open Main Window");
-                itemOpenMain.Click += (s, e) => Dispatcher.Invoke(() => ShowAndActivateMainWindow());
+                itemOpenMain.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => ShowAndActivateMainWindow()));
 
                 var itemOpenBrowser = new WinForms.ToolStripMenuItem("🌐 Open Browser");
-                itemOpenBrowser.Click += (s, e) => Dispatcher.Invoke(() => BtnBrowser_Click(this, new RoutedEventArgs()));
+                itemOpenBrowser.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => BtnBrowser_Click(this, new RoutedEventArgs())));
 
                 var itemOpenMiniClip = new WinForms.ToolStripMenuItem("📋 Open Mini Clipboard");
-                itemOpenMiniClip.Click += (s, e) => Dispatcher.Invoke(() => BtnMiniClipboard_Click(this, new RoutedEventArgs()));
+                itemOpenMiniClip.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => BtnMiniClipboard_Click(this, new RoutedEventArgs())));
 
                 var itemOpenGallery = new WinForms.ToolStripMenuItem("🖼️ Open Gallery");
-                itemOpenGallery.Click += (s, e) => Dispatcher.Invoke(() => BtnGallery_Click(this, new RoutedEventArgs()));
+                itemOpenGallery.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => BtnGallery_Click(this, new RoutedEventArgs())));
 
                 var itemExit = new WinForms.ToolStripMenuItem("❌ Exit / Close App");
-                itemExit.Click += (s, e) => Dispatcher.Invoke(() => ExitApplicationFromTray());
+                itemExit.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => ExitApplicationFromTray()));
 
                 contextMenu.Items.Add(itemOpenMain);
                 contextMenu.Items.Add(itemOpenBrowser);
@@ -177,7 +177,7 @@ namespace imgsaver
                 contextMenu.Items.Add(itemExit);
 
                 _notifyIcon.ContextMenuStrip = contextMenu;
-                _notifyIcon.DoubleClick += (s, e) => Dispatcher.Invoke(() => ShowAndActivateMainWindow());
+                _notifyIcon.DoubleClick += (s, e) => Dispatcher.BeginInvoke(new Action(() => ShowAndActivateMainWindow()));
             }
             catch { }
         }
@@ -379,22 +379,39 @@ namespace imgsaver
             ShowSettingsView();
         }
 
+        private bool _isSelectingBrowserProfile = false;
+
         private void BtnBrowser_Click(object sender, RoutedEventArgs e)
         {
+            if (_isSelectingBrowserProfile) return;
+
             if (_browserWindow == null || !_browserWindow.IsLoaded)
             {
                 BrowserProfile? profileToUse = null;
                 if (ProfileManager.AlwaysAskAccountOnStartup)
                 {
-                    var selector = new ProfileSelectionWindow();
-                    if (selector.ShowDialog() == true && selector.SelectedProfile != null)
+                    _isSelectingBrowserProfile = true;
+                    try
                     {
-                        profileToUse = selector.SelectedProfile;
+                        var selector = new ProfileSelectionWindow();
+                        if (this.IsVisible)
+                        {
+                            selector.Owner = this;
+                            selector.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                        }
+                        if (selector.ShowDialog() == true && selector.SelectedProfile != null)
+                        {
+                            profileToUse = selector.SelectedProfile;
+                        }
+                        else
+                        {
+                            // User cancelled profile selection dialog! Do NOT open browser window!
+                            return;
+                        }
                     }
-                    else
+                    finally
                     {
-                        // User cancelled profile selection dialog! Do NOT open browser window!
-                        return;
+                        _isSelectingBrowserProfile = false;
                     }
                 }
                 else
@@ -754,8 +771,11 @@ namespace imgsaver
             ShowDashboardView();
         }
 
+        private bool _isLoadingSettings = false;
+
         private void LoadSettingsIntoView()
         {
+            _isLoadingSettings = true;
             try
             {
                 // Language
@@ -836,8 +856,26 @@ namespace imgsaver
                     ChkLockExactDimensions.IsChecked = bSettings.LockExactDimensions;
                 if (CmbHoverPreviewScale.SelectedIndex < 0)
                     SelectHoverPreviewScale(CmbHoverPreviewScale, bSettings.HoverPreviewScale > 0 ? bSettings.HoverPreviewScale : 100);
+
+                var updaterSettings = LocalUpdater.LoadSettings();
+                if (TxtUpdateSourceFolder != null)
+                {
+                    TxtUpdateSourceFolder.Text = updaterSettings.SourceFolder;
+                }
+                RefreshLocalUpdateStatus();
+
+                var soundSettings = MiniClipSoundPlayer.LoadSettings();
+                if (ChkMiniClipSoundEnabled != null) ChkMiniClipSoundEnabled.IsChecked = soundSettings.Enabled;
+                if (CmbMiniClipSoundModel != null) CmbMiniClipSoundModel.SelectedIndex = Math.Clamp(soundSettings.SoundIndex, 0, 4);
+                int clampedVol = Math.Clamp(soundSettings.Volume, 0, 100);
+                if (SliderMiniClipSoundVolume != null) SliderMiniClipSoundVolume.Value = clampedVol;
+                UpdateMiniClipVolumeVisual(clampedVol);
             }
             catch { }
+            finally
+            {
+                _isLoadingSettings = false;
+            }
         }
 
         private void SelectHoverPreviewScale(System.Windows.Controls.ComboBox cmb, int scale)
@@ -945,6 +983,18 @@ namespace imgsaver
                 if (int.TryParse(hoverScale, out int parsedScale))
                     bSettings.HoverPreviewScale = parsedScale;
                 bSettings.Save();
+
+                if (TxtUpdateSourceFolder != null && !string.IsNullOrWhiteSpace(TxtUpdateSourceFolder.Text))
+                {
+                    LocalUpdater.SaveSettings(new UpdaterSettings { SourceFolder = TxtUpdateSourceFolder.Text.Trim() });
+                }
+
+                MiniClipSoundPlayer.SaveSettings(new MiniClipSoundSettings
+                {
+                    Enabled = ChkMiniClipSoundEnabled?.IsChecked == true,
+                    SoundIndex = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 4) : 0,
+                    Volume = SliderMiniClipSoundVolume != null ? (int)Math.Clamp(SliderMiniClipSoundVolume.Value, 0, 100) : 70
+                });
 
                 if (Directory.Exists(path)) _savePath = path;
 
@@ -1068,6 +1118,41 @@ namespace imgsaver
                 TxtCustomDataFolder.Text = dialog.SelectedPath;
         }
 
+        private void CmbMiniClipSoundModel_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (_isLoadingSettings) return;
+            BtnTestMiniClipSound_Click(sender, new RoutedEventArgs());
+        }
+
+        private void BtnTestMiniClipSound_Click(object sender, RoutedEventArgs e)
+        {
+            int idx = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 4) : 0;
+            int vol = SliderMiniClipSoundVolume != null ? (int)Math.Clamp(SliderMiniClipSoundVolume.Value, 0, 100) : 70;
+            MiniClipSoundPlayer.PlayPreview(idx, vol);
+        }
+
+        private void SliderMiniClipSoundVolume_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            UpdateMiniClipVolumeVisual((int)e.NewValue);
+        }
+
+        private void UpdateMiniClipVolumeVisual(int volume)
+        {
+            if (TxtMiniClipSoundVolume != null)
+                TxtMiniClipSoundVolume.Text = $"{volume}%";
+
+            if (TxtMiniClipVolumeIcon != null)
+            {
+                TxtMiniClipVolumeIcon.Text = volume switch
+                {
+                    0 => "🔇",
+                    <= 33 => "🔈",
+                    <= 69 => "🔉",
+                    _ => "🔊"
+                };
+            }
+        }
+
         private void BtnBrowseAutoImport_Click(object sender, RoutedEventArgs e)
         {
             using var dialog = new WinForms.FolderBrowserDialog();
@@ -1076,6 +1161,106 @@ namespace imgsaver
 
             if (dialog.ShowDialog() == WinForms.DialogResult.OK)
                 TxtAutoImportPath.Text = dialog.SelectedPath;
+        }
+
+        private void TxtUpdateSourceFolder_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            RefreshLocalUpdateStatus();
+        }
+
+        private void BtnBrowseUpdateSource_Click(object sender, RoutedEventArgs e)
+        {
+            using var dialog = new WinForms.FolderBrowserDialog
+            {
+                Description = "پوشه حاوی فایل‌های جدید برنامه (مثلاً bin\\Release\\net8.0-windows) را انتخاب کنید"
+            };
+
+            string current = TxtUpdateSourceFolder?.Text?.Trim() ?? "";
+            if (!string.IsNullOrEmpty(current) && Directory.Exists(current))
+                dialog.SelectedPath = current;
+            else if (Directory.Exists(LocalUpdater.DefaultSourceFolder))
+                dialog.SelectedPath = LocalUpdater.DefaultSourceFolder;
+
+            if (dialog.ShowDialog() == WinForms.DialogResult.OK && TxtUpdateSourceFolder != null)
+            {
+                TxtUpdateSourceFolder.Text = dialog.SelectedPath;
+                LocalUpdater.SaveSettings(new UpdaterSettings { SourceFolder = dialog.SelectedPath });
+                RefreshLocalUpdateStatus();
+            }
+        }
+
+        private void BtnResetUpdateSource_Click(object sender, RoutedEventArgs e)
+        {
+            if (TxtUpdateSourceFolder != null)
+            {
+                TxtUpdateSourceFolder.Text = LocalUpdater.DefaultSourceFolder;
+                LocalUpdater.SaveSettings(new UpdaterSettings { SourceFolder = LocalUpdater.DefaultSourceFolder });
+                RefreshLocalUpdateStatus();
+            }
+        }
+
+        private void RefreshLocalUpdateStatus()
+        {
+            if (TxtUpdateStatusInfo == null || TxtUpdateTargetInfo == null || TxtUpdateSourceFolder == null)
+                return;
+
+            string source = TxtUpdateSourceFolder.Text.Trim();
+            var (hasNewer, statusText) = LocalUpdater.CheckBuildStatus(source);
+            TxtUpdateStatusInfo.Text = statusText;
+            TxtUpdateStatusInfo.Foreground = hasNewer
+                ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(74, 222, 128))
+                : new SolidColorBrush(System.Windows.Media.Color.FromRgb(203, 213, 225));
+            TxtUpdateTargetInfo.Text = $"Target: {LocalUpdater.CurrentAppDirectory}";
+        }
+
+        private void BtnQuickLocalUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            string source = LocalUpdater.LoadSettings().SourceFolder;
+            RunLocalUpdate(source, saveSettingsFirst: false);
+        }
+
+        private void BtnRunLocalUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            string source = TxtUpdateSourceFolder?.Text?.Trim() ?? LocalUpdater.DefaultSourceFolder;
+            RunLocalUpdate(source, saveSettingsFirst: true);
+        }
+
+        private void RunLocalUpdate(string source, bool saveSettingsFirst)
+        {
+            var (isValid, validationResult) = LocalUpdater.ValidateSourceFolder(source);
+            if (!isValid)
+            {
+                System.Windows.MessageBox.Show(validationResult, "خطا در مسیر آپدیت", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var confirm = System.Windows.MessageBox.Show(
+                $"برنامه از مسیر زیر بروزرسانی و مجدداً راه‌اندازی می‌شود:\n{validationResult}\n\n" +
+                $"مسیر نصب فعلی:\n{LocalUpdater.CurrentAppDirectory}\n\n" +
+                "• پوشه data، پروفایل‌ها، پرامپت‌ها، تنظیمات و data_location.json کاملاً دست‌نخورده باقی می‌مانند.\n" +
+                "• فقط فایل‌های اجرایی و عمومی برنامه بروزرسانی می‌شوند.\n\n" +
+                "آیا ادامه می‌دهید؟",
+                "تایید بروزرسانی برنامه",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                if (saveSettingsFirst)
+                    SaveSettingsFromView();
+
+                LocalUpdater.LaunchUpdaterAndShutdown(validationResult);
+                _isShuttingDown = true;
+                CleanupSystemTrayIcon();
+                PerformFullApplicationShutdown();
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"خطا در شروع بروزرسانی:\n{ex.Message}", "خطا", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         #endregion

@@ -203,6 +203,31 @@
                                 </Button.Template>
                             </Button>
 
+                            <!-- Quick Local Update -->
+                            <Button Click="BtnQuickLocalUpdate_Click" Height="38" Margin="0,0,0,4" Cursor="Hand" ToolTip="بروزرسانی سریع برنامه از پوشه Release (بدون تغییر اطلاعات کاربر)">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="b" CornerRadius="8" Background="Transparent" Padding="12,0">
+                                            <Grid FlowDirection="RightToLeft">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="ico" Data="{StaticResource IconArrowDown}" Fill="#22C55E" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="txt" Grid.Column="1" Text="بروزرسانی برنامه" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="b" Property="Background" Value="#12261E"/>
+                                                <Setter TargetName="ico" Property="Fill" Value="#4ADE80"/>
+                                                <Setter TargetName="txt" Property="Foreground" Value="#FFFFFF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
                             <!-- System Logs -->
                             <Button Click="BtnLogViewer_Click" Height="38" Margin="0,0,0,4" Cursor="Hand">
                                 <Button.Template>
@@ -883,6 +908,161 @@
                                 <TextBox x:Name="TxtAutoImportPath" IsReadOnly="True" Height="28" Padding="6,2" VerticalContentAlignment="Center" Background="#141519" Foreground="White" BorderBrush="#2D3240" FlowDirection="LeftToRight"/>
                                 <Button Grid.Column="1" Content="انتخاب..." Click="BtnBrowseAutoImport_Click" Width="70" Height="28" Margin="6,0,0,0" Style="{StaticResource SecondaryButtonStyle}"/>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 6: MiniClip Sound Notification -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock x:Name="TxtMiniClipSoundHeaderIcon" Text="🔊" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="صدای دریافت تصویر در مینی‌کلیپ (MiniClip Sound)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <CheckBox x:Name="ChkMiniClipSoundEnabled" Content="پخش صدا هنگام دریافت تصویر جدید در پنجره مینی‌کلیپ" Foreground="#CBD5E1" FontSize="11.5" Margin="0,0,0,12" IsChecked="True"/>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="مدل صدا:" Foreground="#CBD5E1" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ComboBox x:Name="CmbMiniClipSoundModel" Grid.Column="1" Height="32" Background="#141824" Foreground="#F8FAFC" BorderBrush="#3B4863" BorderThickness="1" VerticalContentAlignment="Center" SelectionChanged="CmbMiniClipSoundModel_SelectionChanged">
+                                    <ComboBoxItem Content="1. زنگ نرم (Soft Ding)"/>
+                                    <ComboBoxItem Content="2. پاپ حبابی (Bubble Pop)"/>
+                                    <ComboBoxItem Content="3. زنگ دو نُت (Dual Chime)"/>
+                                    <ComboBoxItem Content="4. کلیک دیجیتال (Crisp Click)"/>
+                                    <ComboBoxItem Content="5. ملودی موفقیت (Success Triad)"/>
+                                </ComboBox>
+                                <Button Grid.Column="2" Content="▶ تست صدا" Click="BtnTestMiniClipSound_Click" Height="32" Padding="14,0" Margin="8,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Cursor="Hand"/>
+                            </Grid>
+
+                            <Border Background="#12161F" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="8" Padding="12,9">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock x:Name="TxtMiniClipVolumeIcon" Grid.Column="0" Text="🔊" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Grid.Column="1" Text="میزان صدا:" Foreground="#CBD5E1" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                                    <Slider x:Name="SliderMiniClipSoundVolume"
+                                            Grid.Column="2"
+                                            FlowDirection="LeftToRight"
+                                            Minimum="0" Maximum="100" Value="70"
+                                            IsSnapToTickEnabled="True" TickFrequency="1"
+                                            IsMoveToPointEnabled="True"
+                                            VerticalAlignment="Center"
+                                            Cursor="Hand"
+                                            ValueChanged="SliderMiniClipSoundVolume_ValueChanged">
+                                        <Slider.Template>
+                                            <ControlTemplate TargetType="Slider">
+                                                <Grid Height="24" VerticalAlignment="Center" Background="Transparent">
+                                                    <Track x:Name="PART_Track">
+                                                        <Track.DecreaseRepeatButton>
+                                                            <RepeatButton Command="Slider.DecreaseLarge" IsTabStop="False">
+                                                                <RepeatButton.Template>
+                                                                    <ControlTemplate TargetType="RepeatButton">
+                                                                        <Border Height="6" CornerRadius="3,0,0,3">
+                                                                            <Border.Background>
+                                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                                    <GradientStop Color="#2563EB" Offset="0"/>
+                                                                                    <GradientStop Color="#38BDF8" Offset="1"/>
+                                                                                </LinearGradientBrush>
+                                                                            </Border.Background>
+                                                                        </Border>
+                                                                    </ControlTemplate>
+                                                                </RepeatButton.Template>
+                                                            </RepeatButton>
+                                                        </Track.DecreaseRepeatButton>
+                                                        <Track.IncreaseRepeatButton>
+                                                            <RepeatButton Command="Slider.IncreaseLarge" IsTabStop="False">
+                                                                <RepeatButton.Template>
+                                                                    <ControlTemplate TargetType="RepeatButton">
+                                                                        <Border Height="6" CornerRadius="0,3,3,0" Background="#252D40"/>
+                                                                    </ControlTemplate>
+                                                                </RepeatButton.Template>
+                                                            </RepeatButton>
+                                                        </Track.IncreaseRepeatButton>
+                                                        <Track.Thumb>
+                                                            <Thumb x:Name="Thumb">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate TargetType="Thumb">
+                                                                        <Border x:Name="thumbDot" Width="16" Height="16" CornerRadius="8" Background="#38BDF8" BorderBrush="#E0F2FE" BorderThickness="2">
+                                                                            <Border.Effect>
+                                                                                <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.6"/>
+                                                                            </Border.Effect>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter TargetName="thumbDot" Property="Width" Value="18"/>
+                                                                                <Setter TargetName="thumbDot" Property="Height" Value="18"/>
+                                                                                <Setter TargetName="thumbDot" Property="CornerRadius" Value="9"/>
+                                                                                <Setter TargetName="thumbDot" Property="Background" Value="#7DD3FC"/>
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsDragging" Value="True">
+                                                                                <Setter TargetName="thumbDot" Property="Background" Value="#FFFFFF"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                        </Track.Thumb>
+                                                    </Track>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Slider.Template>
+                                    </Slider>
+
+                                    <Border Grid.Column="3" Background="#1B2436" BorderBrush="#2C3A57" BorderThickness="1" CornerRadius="6" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtMiniClipSoundVolume" Text="70%" Foreground="#38BDF8" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 7: Local Folder Updater -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Path Data="{StaticResource IconArrowDown}" Fill="#22C55E" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="بروزرسانی برنامه از پوشه محلی (Local Update)" FontSize="12.5" FontWeight="Bold" Foreground="#22C55E" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock Text="فایل‌های اجرایی و عمومی برنامه (exe, dll, runtimes, WebGallery) از پوشه انتخابی بروزرسانی می‌شوند و پوشه data، پروفایل‌ها، پرامپت‌ها، تنظیمات و فایل data_location.json کاملاً دست‌نخورده باقی می‌مانند."
+                                       Foreground="#94A3B8" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="پوشه منبع آپدیت (پیش‌فرض Release):" Foreground="#CBD5E1" FontSize="11.5" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtUpdateSourceFolder" Height="30" Padding="8,4" VerticalContentAlignment="Center" Background="#141519" Foreground="White" BorderBrush="#2D3240" FlowDirection="LeftToRight" TextChanged="TxtUpdateSourceFolder_TextChanged"/>
+                                <Button Grid.Column="1" Content="انتخاب پوشه..." Click="BtnBrowseUpdateSource_Click" Height="30" Padding="10,0" Margin="6,0,0,0" Style="{StaticResource SecondaryButtonStyle}"/>
+                                <Button Grid.Column="2" Content="پیش‌فرض" Click="BtnResetUpdateSource_Click" Height="30" Padding="10,0" Margin="6,0,0,0" Style="{StaticResource SecondaryButtonStyle}" ToolTip="بازگردانی به پوشه پیش‌فرض Release"/>
+                            </Grid>
+
+                            <Border Background="#12161E" BorderBrush="#242C3D" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtUpdateStatusInfo" Text="در حال بررسی وضعیت..." FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="TxtUpdateTargetInfo" Text="" FontSize="10" Foreground="#64748B" Margin="0,3,0,0" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="BtnRunLocalUpdate" Click="BtnRunLocalUpdate_Click" Height="36" Style="{StaticResource PrimaryButtonStyle}" Background="#16A34A" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconCheck}" Fill="White" Width="12" Height="12" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="بروزرسانی برنامه و راه‌اندازی مجدد (بدون تغییر اطلاعات کاربر)" FontSize="12" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Border>
 
