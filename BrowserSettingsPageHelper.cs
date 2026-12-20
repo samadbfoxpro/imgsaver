@@ -16,9 +16,26 @@ namespace imgsaver
                    url.Equals("webino://settings", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static readonly Lazy<string> _frostBannerB64 = new(() =>
+        {
+            try
+            {
+                var uri = new Uri("pack://application:,,,/Assets/winter_frost_header.png", UriKind.Absolute);
+                var info = System.Windows.Application.GetResourceStream(uri);
+                if (info != null)
+                {
+                    using var ms = new System.IO.MemoryStream();
+                    info.Stream.CopyTo(ms);
+                    return Convert.ToBase64String(ms.ToArray());
+                }
+            }
+            catch { }
+            return "";
+        });
+
         public static string GetSettingsHtml()
         {
-            return @"<!DOCTYPE html>
+            string html = @"<!DOCTYPE html>
 <html lang=""fa"" dir=""rtl"">
 <head>
     <meta charset=""UTF-8"">
@@ -40,6 +57,81 @@ namespace imgsaver
             --danger: #EF4444;
             --danger-bg: #2F1C1C;
             --success: #10B981;
+        }
+
+        body.theme-frost {
+            --bg-primary: #091322;
+            --bg-secondary: #0D1B2E;
+            --bg-card: rgba(18, 35, 58, 0.78);
+            --bg-hover: rgba(30, 58, 92, 0.86);
+            --accent: #38BDF8;
+            --accent-hover: #7DD3FC;
+            --text-primary: #F0F9FF;
+            --text-secondary: #BAE6FD;
+            --text-muted: #7DD3FC;
+            --border: rgba(125, 211, 252, 0.24);
+            background-image: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 45%),
+                              radial-gradient(circle at 85% 82%, rgba(186, 230, 253, 0.10), transparent 42%);
+        }
+
+        body.theme-frost .sidebar {
+            background: linear-gradient(180deg, rgba(11, 22, 38, 0.96), rgba(14, 29, 49, 0.96));
+            border-left: 1px solid rgba(125, 211, 252, 0.22);
+        }
+
+        body.theme-frost .card {
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 26px rgba(2, 12, 27, 0.45), inset 0 1px 0 rgba(224, 242, 254, 0.12);
+        }
+
+        .frost-hero {
+            display: none;
+            position: relative;
+            height: 118px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            border: 1px solid rgba(125, 211, 252, 0.32);
+            box-shadow: 0 10px 28px rgba(2, 12, 27, 0.55);
+            background: linear-gradient(135deg, #0B1626, #142A44);
+        }
+
+        body.theme-frost .frost-hero {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .frost-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.92;
+        }
+
+        .frost-hero-overlay {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 16px 22px;
+            background: linear-gradient(0deg, rgba(9, 19, 34, 0.88) 0%, rgba(9, 19, 34, 0.25) 100%);
+        }
+
+        .frost-hero-overlay h1 {
+            font-size: 22px;
+            color: #F0F9FF;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+        }
+
+        .frost-hero-overlay p {
+            font-size: 12.5px;
+            color: #BAE6FD;
+        }
+
+        body.theme-frost .page-header {
+            display: none;
         }
 
         * {
@@ -502,7 +594,7 @@ namespace imgsaver
         }
     </style>
 </head>
-<body>
+<body class=""theme-frost"">
 
     <!-- Sidebar -->
     <div class=""sidebar"">
@@ -550,6 +642,13 @@ namespace imgsaver
     <!-- Content -->
     <div class=""content"" id=""contentArea"">
         <div id=""mainSettingsView"">
+        <div class=""frost-hero"">
+            <img src=""data:image/png;base64,{{FROST_BANNER_B64}}"" alt=""Winter Frost"">
+            <div class=""frost-hero-overlay"">
+                <h1>❄️ تنظیمات مرورگر — زمستان یخی</h1>
+                <p>مدیریت و پیکربندی رفتار محتوا، ظاهر یخی، ابزارهای کمکی، پراکسی و حافظه کش</p>
+            </div>
+        </div>
         <div class=""page-header"">
             <h1>تنظیمات مرورگر</h1>
             <p>مدیریت و پیکربندی رفتار محتوا، ابزارهای کمکی، پراکسی و حافظه کش</p>
@@ -722,6 +821,16 @@ namespace imgsaver
                     <input type=""checkbox"" id=""chkAutoHideStatus"" onchange=""saveAllSettings()"">
                     <span class=""slider""></span>
                 </label>
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>❄️ تم ظاهری مرورگر (Browser Theme)</h3>
+                    <p>انتخاب بین تم زمستان یخی و حالت پیش‌فرض تیره</p>
+                </div>
+                <select id=""selBrowserTheme"" onchange=""saveAllSettings()"">
+                    <option value=""winter_frost"">❄️ زمستان یخی (Winter Frost)</option>
+                    <option value=""default"">🌑 پیش‌فرض تیره (Default Dark)</option>
+                </select>
             </div>
         </div>
 
@@ -966,6 +1075,7 @@ namespace imgsaver
                 AutoPastePinsOpacity: parseInt(document.getElementById('rngPinsOpacity').value) || 100,
                 ShowFloatingRecordPlayer: document.getElementById('chkShowRecordPlayer').checked,
                 AutoHideStatus: document.getElementById('chkAutoHideStatus').checked,
+                BrowserTheme: document.getElementById('selBrowserTheme') ? document.getElementById('selBrowserTheme').value : 'winter_frost',
                 ProxyMode: document.getElementById('selProxyMode').value,
                 ProxyType: document.getElementById('selProxyType').value,
                 ProxyAddress: document.getElementById('txtProxyAddress').value || '',
@@ -979,6 +1089,7 @@ namespace imgsaver
                     data: settings
                 });
             }
+            document.body.classList.toggle('theme-frost', settings.BrowserTheme !== 'default');
             showToast('تنظیمات ذخیره و اعمال شد');
         }
 
@@ -1060,6 +1171,9 @@ namespace imgsaver
             }
             if (s.ShowFloatingRecordPlayer !== undefined) document.getElementById('chkShowRecordPlayer').checked = s.ShowFloatingRecordPlayer;
             if (s.AutoHideStatus !== undefined) document.getElementById('chkAutoHideStatus').checked = s.AutoHideStatus;
+            const activeTheme = s.BrowserTheme || 'winter_frost';
+            if (document.getElementById('selBrowserTheme')) document.getElementById('selBrowserTheme').value = activeTheme;
+            document.body.classList.toggle('theme-frost', activeTheme !== 'default');
             
             if (s.ProxyMode) document.getElementById('selProxyMode').value = s.ProxyMode;
             if (s.ProxyType) document.getElementById('selProxyType').value = s.ProxyType;
@@ -1273,6 +1387,7 @@ namespace imgsaver
     </script>
 </body>
 </html>";
+            return html.Replace("{{FROST_BANNER_B64}}", _frostBannerB64.Value);
         }
     }
 }

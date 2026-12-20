@@ -12,6 +12,69 @@
     </WindowChrome.WindowChrome>
     
     <Window.Resources>
+        <SolidColorBrush x:Key="TabStripBgBrush" Color="#121316"/>
+        <SolidColorBrush x:Key="TabHoverBgBrush" Color="#25272B"/>
+        <SolidColorBrush x:Key="TabSelectedBgBrush" Color="#2B2D30"/>
+        <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#36393E"/>
+        <SolidColorBrush x:Key="TabFgBrush" Color="#949BA4"/>
+        <SolidColorBrush x:Key="TabSelectedFgBrush" Color="#F2F3F5"/>
+
+        <Style x:Key="FrostCaptionBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Background" Value="#1A7DD3FC"/>
+            <Setter Property="BorderBrush" Value="#387DD3FC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3838BDF8"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#88BAE6FD"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#5538BDF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FrostCaptionCloseBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="2,0,4,0"/>
+            <Setter Property="Background" Value="#1AF43F5E"/>
+            <Setter Property="BorderBrush" Value="#38FDA4AF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#CCEF4444"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFCA5A5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFDC2626"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="MainBorderStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
@@ -110,6 +173,23 @@
             <!-- ROW 0: TITLE BAR -->
             <Border x:Name="TitleBarBorder" Grid.Row="0" Background="#18191C" CornerRadius="8,8,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
+                    <!-- Frosted Ice Decorative Overlay (Visible in Winter Frost theme) -->
+                    <Grid x:Name="FrostTitleOverlay" IsHitTestVisible="False" Visibility="Collapsed" ClipToBounds="True">
+                        <Image Source="pack://application:,,,/Assets/winter_frost_header.png"
+                               Stretch="UniformToFill"
+                               Opacity="0.38"
+                               IsHitTestVisible="False"/>
+                        <Border IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#AA091424" Offset="0"/>
+                                    <GradientStop Color="#550D1E36" Offset="0.5"/>
+                                    <GradientStop Color="#AA091424" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -119,8 +199,8 @@
                     <!-- Title & Profile Badge -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <!-- Globe Icon -->
-                        <Path Data="{StaticResource IconGlobe}" Fill="#949BA4" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock Text="Dataset Browser" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="#949BA4" Margin="0,0,12,0"/>
+                        <Path x:Name="TitleGlobeIcon" Data="{StaticResource IconGlobe}" Fill="#949BA4" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="TxtTitleHeader" Text="Dataset Browser" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="#949BA4" Margin="0,0,12,0"/>
 
                         <!-- Active Account Profile Badge Button -->
                         <Button x:Name="BtnAccountProfile"
@@ -153,25 +233,26 @@
                     </Border>
 
                     <!-- Window Caption Buttons (Lock, Minimize, Maximize, Close) -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Button x:Name="BtnAppLock" Style="{StaticResource CaptionBtnStyle}" Click="BtnAppLock_Click" ToolTip="قفل برنامه (Ctrl + L)" WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Path Data="{StaticResource IconLock}" Fill="#F87171" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Path x:Name="LockIconPath" Data="{StaticResource IconLock}" Fill="#F87171" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
                         <Button x:Name="BtnMinimize" Style="{StaticResource CaptionBtnStyle}" Click="BtnMinimize_Click" ToolTip="کوچک کردن" WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Path Data="{StaticResource IconMinimize}" Fill="#949BA4" Width="10" Height="2" Stretch="Fill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Path x:Name="MinimizeIconPath" Data="{StaticResource IconMinimize}" Fill="#949BA4" Width="10" Height="2" Stretch="Fill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
                         <Button x:Name="BtnMaximize" Style="{StaticResource CaptionBtnStyle}" Click="BtnMaximize_Click" ToolTip="بزرگ کردن" WindowChrome.IsHitTestVisibleInChrome="True">
                             <Path x:Name="MaximizeIconPath" Data="{StaticResource IconMaximize}" Fill="#949BA4" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
                         <Button x:Name="BtnClose" Style="{StaticResource CaptionCloseBtnStyle}" Click="BtnClose_Click" ToolTip="بستن" WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Path Data="{StaticResource IconClose}" Fill="#949BA4" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Path x:Name="CloseIconPath" Data="{StaticResource IconClose}" Fill="#949BA4" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
                     </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
             <!-- ROW 1: NAVIGATION & OMNIBOX BAR -->
-            <Border Grid.Row="1" Background="#2B2D30" BorderBrush="#36393E" BorderThickness="0,0,0,1" VerticalAlignment="Stretch">
+            <Border x:Name="NavBarBorder" Grid.Row="1" Background="#2B2D30" BorderBrush="#36393E" BorderThickness="0,0,0,1" VerticalAlignment="Stretch">
                 <Grid Margin="8,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/> <!-- Navigation Buttons -->
@@ -203,7 +284,8 @@
                     </StackPanel>
 
                     <!-- Modern Omnibox Address Bar (Webino Style) -->
-                    <Border Grid.Column="1"
+                    <Border x:Name="OmniboxBorder"
+                            Grid.Column="1"
                             Background="#25272B"
                             BorderBrush="#36393E"
                             BorderThickness="1"
@@ -462,6 +544,14 @@
                             </Grid>
                         </Button>
 
+                        <Button x:Name="BtnSnowToggle" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnSnowToggle_Click" ToolTip="بارش برف پایین مرورگر (روشن/خاموش)">
+                            <TextBlock x:Name="TxtSnowToggleIcon" Text="❄" FontSize="14" Foreground="#BAE6FD" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Button>
+
+                        <Button x:Name="BtnSnakeGame" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnSnakeGame_Click" ToolTip="بازی مار سکه‌خور (نیمه‌شفاف)">
+                            <TextBlock Text="🐍" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Button>
+
                         <Button x:Name="BtnBrowserSettings" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnBrowserSettings_Click" ToolTip="تنظیمات">
                             <Path Data="{StaticResource IconSettings}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="15" Height="15" Stretch="Uniform"/>
                         </Button>
@@ -492,12 +582,12 @@
             </Border>
 
             <!-- ROW 3: TABS & WEBVIEW -->
-            <Grid Grid.Row="3" Background="#121316">
-                <TabControl x:Name="BrowserTabs" Background="#121316" BorderThickness="0" SelectionChanged="BrowserTabs_SelectionChanged">
+            <Grid x:Name="TabsContainerGrid" Grid.Row="3" Background="{DynamicResource TabStripBgBrush}">
+                <TabControl x:Name="BrowserTabs" Background="{DynamicResource TabStripBgBrush}" BorderThickness="0" SelectionChanged="BrowserTabs_SelectionChanged">
                     <TabControl.Resources>
                         <Style TargetType="TabItem">
                             <Setter Property="Header" Value="New Tab"/>
-                            <Setter Property="Foreground" Value="#949BA4"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TabFgBrush}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="TabItem">
@@ -506,6 +596,8 @@
                                                 MinWidth="120"
                                                 MaxWidth="200"
                                                 Margin="2,4,2,0"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="1,1.5,1,0"
                                                 CornerRadius="8,8,0,0"
                                                 Cursor="Hand"
                                                 MouseRightButtonUp="TabItem_MouseRightButtonUp">
@@ -549,12 +641,13 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="TabBorder" Property="Background" Value="#25272B"/>
-                                                <Setter Property="Foreground" Value="#F2F3F5"/>
+                                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource TabHoverBgBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TabSelectedFgBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="TabBorder" Property="Background" Value="#2B2D30"/>
-                                                <Setter Property="Foreground" Value="#F2F3F5"/>
+                                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource TabSelectedBgBrush}"/>
+                                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource TabSelectedBorderBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TabSelectedFgBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>

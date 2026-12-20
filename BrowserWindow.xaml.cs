@@ -43,6 +43,8 @@ namespace imgsaver
         private const long ChromiumDiskCacheBytes = 4L * 1024L * 1024L * 1024L;
         private BrowserSettings _currentSettings = null!;
         private string _typeBuffer = "";
+        private SnakeOverlayWindow? _snakeOverlayWindow;
+        private SnowOverlayWindow? _snowOverlayWindow;
         private DispatcherTimer _statusFadeTimer = null!;
         private readonly Dictionary<TabItem, (TextBlock HeaderText, Border LoadingBadge)> _tabHeaderMap = new();
         private readonly Dictionary<TabItem, TabNetworkInfo> _tabNetworkStats = new();
@@ -154,12 +156,15 @@ namespace imgsaver
             {
                 WindowResizingHelper.HookWindow(this);
                 DwmHelper.UseImmersiveDarkMode(this);
+                TryEnableRoundedWindowCorners(handle: new WindowInteropHelper(this).Handle);
                 UpdateProfileUIBadge();
                 InitializeCombiner();
                 var handle = new WindowInteropHelper(this).Handle;
                 var hwndSource = HwndSource.FromHwnd(handle);
                 hwndSource?.AddHook(WndProc);
                 UpdateDiagLogIndicator();
+                InitializeSnowOverlay();
+                ApplyBrowserTheme();
             };
 
             BrowserDiagnosticLogger.StateChanged += _ => UpdateDiagLogIndicator();
@@ -376,6 +381,7 @@ namespace imgsaver
         {
             _currentSettings = BrowserSettings.Load(CurrentProfile);
             SyncDownloadProxySettings();
+            ApplyBrowserTheme();
             if (CombinerBar != null)
             {
                 bool showCombiner = _currentSettings.EnableCombinerBar;
@@ -560,6 +566,17 @@ namespace imgsaver
             _browserInputRecorder.OnStopRequested -= StopBrowserRecordingAndSave;
             _browserInputRecorder.Dispose();
             _browserRecordingPlayer.Stop();
+            if (_snakeOverlayWindow != null)
+            {
+                _snakeOverlayWindow.ForceSaveAndShutdown();
+                _snakeOverlayWindow.Close();
+                _snakeOverlayWindow = null;
+            }
+            if (_snowOverlayWindow != null)
+            {
+                _snowOverlayWindow.Close();
+                _snowOverlayWindow = null;
+            }
             base.OnClosed(e);
         }
 
@@ -569,6 +586,292 @@ namespace imgsaver
         private void BtnSplitView_Click(object? sender, RoutedEventArgs e)
         {
             ToggleSplitView();
+        }
+
+        [DllImport("dwmapi.dll", PreserveSig = true)]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        private static void TryEnableRoundedWindowCorners(IntPtr handle)
+        {
+            if (handle == IntPtr.Zero) return;
+            try
+            {
+                const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+                int preference = 2; // DWMWCP_ROUND
+                DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+            }
+            catch { }
+        }
+
+        private void ApplyBrowserTheme()
+        {
+            bool isFrost = (_currentSettings?.BrowserTheme ?? "winter_frost") != "default";
+
+            if (FrostTitleOverlay != null)
+                FrostTitleOverlay.Visibility = isFrost ? Visibility.Visible : Visibility.Collapsed;
+
+            if (isFrost)
+            {
+                var frostOuterBorder = new LinearGradientBrush(
+                    WpfColor.FromRgb(125, 211, 252),
+                    WpfColor.FromRgb(56, 189, 248),
+                    45);
+                frostOuterBorder.Freeze();
+
+                var frostTitleBg = new LinearGradientBrush(
+                    WpfColor.FromRgb(11, 22, 38),
+                    WpfColor.FromRgb(20, 42, 68),
+                    0);
+                frostTitleBg.Freeze();
+
+                var frostNavBg = new LinearGradientBrush(
+                    WpfColor.FromRgb(17, 34, 56),
+                    WpfColor.FromRgb(22, 44, 70),
+                    90);
+                frostNavBg.Freeze();
+
+                var frostBookmarksBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(15, 29, 47));
+                frostBookmarksBg.Freeze();
+
+                var frostHairline = new System.Windows.Media.SolidColorBrush(WpfColor.FromArgb(115, 125, 211, 252));
+                frostHairline.Freeze();
+
+                var frostOmniboxBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(11, 24, 41));
+                frostOmniboxBg.Freeze();
+
+                var frostOmniboxBorder = new System.Windows.Media.SolidColorBrush(WpfColor.FromArgb(135, 125, 211, 252));
+                frostOmniboxBorder.Freeze();
+
+                var frostStatusBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(12, 24, 38));
+                frostStatusBg.Freeze();
+
+                var frostTitleFg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(224, 242, 254));
+                frostTitleFg.Freeze();
+
+                var frostAccentFg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(125, 211, 252));
+                frostAccentFg.Freeze();
+
+                var frostCloseFg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(254, 205, 211));
+                frostCloseFg.Freeze();
+
+                if (MainBorder != null)
+                {
+                    MainBorder.BorderBrush = frostOuterBorder;
+                    MainBorder.BorderThickness = new Thickness(1.5);
+                    MainBorder.CornerRadius = new CornerRadius(10);
+                }
+                if (TitleBarBorder != null)
+                {
+                    TitleBarBorder.Background = frostTitleBg;
+                    TitleBarBorder.CornerRadius = new CornerRadius(10, 10, 0, 0);
+                }
+                if (TitleGlobeIcon != null) TitleGlobeIcon.Fill = frostAccentFg;
+                if (TxtTitleHeader != null) TxtTitleHeader.Foreground = frostTitleFg;
+
+                var frostCapStyle = TryFindResource("FrostCaptionBtnStyle") as Style;
+                var frostCloseStyle = TryFindResource("FrostCaptionCloseBtnStyle") as Style;
+                if (frostCapStyle != null)
+                {
+                    if (BtnAppLock != null) BtnAppLock.Style = frostCapStyle;
+                    if (BtnMinimize != null) BtnMinimize.Style = frostCapStyle;
+                    if (BtnMaximize != null) BtnMaximize.Style = frostCapStyle;
+                }
+                if (frostCloseStyle != null && BtnClose != null)
+                    BtnClose.Style = frostCloseStyle;
+
+                if (MinimizeIconPath != null) MinimizeIconPath.Fill = frostTitleFg;
+                if (MaximizeIconPath != null) MaximizeIconPath.Fill = frostTitleFg;
+                if (CloseIconPath != null) CloseIconPath.Fill = frostCloseFg;
+                if (LockIconPath != null) LockIconPath.Fill = frostCloseFg;
+
+                if (NavBarBorder != null)
+                {
+                    NavBarBorder.Background = frostNavBg;
+                    NavBarBorder.BorderBrush = frostHairline;
+                }
+                if (OmniboxBorder != null)
+                {
+                    OmniboxBorder.Background = frostOmniboxBg;
+                    OmniboxBorder.BorderBrush = frostOmniboxBorder;
+                    OmniboxBorder.BorderThickness = new Thickness(1.2);
+                }
+                if (BookmarksBorder != null)
+                {
+                    BookmarksBorder.Background = frostBookmarksBg;
+                    BookmarksBorder.BorderBrush = frostHairline;
+                }
+                if (StatusOverlay != null)
+                {
+                    StatusOverlay.Background = frostStatusBg;
+                    StatusOverlay.BorderBrush = frostHairline;
+                }
+                if (CombinerBar != null)
+                {
+                    CombinerBar.Background = frostBookmarksBg;
+                    CombinerBar.BorderBrush = frostHairline;
+                }
+
+                UpdateTabThemeResources(
+                    stripBg: WpfColor.FromRgb(11, 21, 36),
+                    hoverBg: WpfColor.FromRgb(24, 49, 79),
+                    selectedBg: WpfColor.FromRgb(28, 58, 92),
+                    selectedBorder: WpfColor.FromRgb(125, 211, 252),
+                    fg: WpfColor.FromRgb(147, 197, 253),
+                    selectedFg: WpfColor.FromRgb(240, 249, 255));
+            }
+            else
+            {
+                var defaultTitleBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x18, 0x19, 0x1C));
+                defaultTitleBg.Freeze();
+                var defaultNavBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x2B, 0x2D, 0x30));
+                defaultNavBg.Freeze();
+                var defaultHairline = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x36, 0x39, 0x3E));
+                defaultHairline.Freeze();
+                var defaultOmniboxBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x25, 0x27, 0x2B));
+                defaultOmniboxBg.Freeze();
+                var defaultStatusBg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x13, 0x14, 0x17));
+                defaultStatusBg.Freeze();
+                var defaultMutedFg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x94, 0x9B, 0xA4));
+                defaultMutedFg.Freeze();
+                var defaultLockFg = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0xF8, 0x71, 0x71));
+                defaultLockFg.Freeze();
+
+                if (MainBorder != null)
+                {
+                    MainBorder.ClearValue(Border.BorderBrushProperty);
+                    MainBorder.BorderThickness = new Thickness(1);
+                    MainBorder.CornerRadius = new CornerRadius(8);
+                }
+                if (TitleBarBorder != null)
+                {
+                    TitleBarBorder.Background = defaultTitleBg;
+                    TitleBarBorder.CornerRadius = new CornerRadius(8, 8, 0, 0);
+                }
+                if (TitleGlobeIcon != null) TitleGlobeIcon.Fill = defaultMutedFg;
+                if (TxtTitleHeader != null) TxtTitleHeader.Foreground = defaultMutedFg;
+
+                var defCapStyle = TryFindResource("CaptionBtnStyle") as Style;
+                var defCloseStyle = TryFindResource("CaptionCloseBtnStyle") as Style;
+                if (defCapStyle != null)
+                {
+                    if (BtnAppLock != null) BtnAppLock.Style = defCapStyle;
+                    if (BtnMinimize != null) BtnMinimize.Style = defCapStyle;
+                    if (BtnMaximize != null) BtnMaximize.Style = defCapStyle;
+                }
+                if (defCloseStyle != null && BtnClose != null)
+                    BtnClose.Style = defCloseStyle;
+
+                if (MinimizeIconPath != null) MinimizeIconPath.Fill = defaultMutedFg;
+                if (MaximizeIconPath != null) MaximizeIconPath.Fill = defaultMutedFg;
+                if (CloseIconPath != null) CloseIconPath.Fill = defaultMutedFg;
+                if (LockIconPath != null) LockIconPath.Fill = defaultLockFg;
+
+                if (NavBarBorder != null)
+                {
+                    NavBarBorder.Background = defaultNavBg;
+                    NavBarBorder.BorderBrush = defaultHairline;
+                }
+                if (OmniboxBorder != null)
+                {
+                    OmniboxBorder.Background = defaultOmniboxBg;
+                    OmniboxBorder.BorderBrush = defaultHairline;
+                    OmniboxBorder.BorderThickness = new Thickness(1);
+                }
+                if (BookmarksBorder != null)
+                {
+                    BookmarksBorder.Background = defaultNavBg;
+                    BookmarksBorder.BorderBrush = defaultHairline;
+                }
+                if (StatusOverlay != null)
+                {
+                    StatusOverlay.Background = defaultStatusBg;
+                    StatusOverlay.BorderBrush = new System.Windows.Media.SolidColorBrush(WpfColor.FromRgb(0x22, 0x25, 0x2B));
+                }
+                if (CombinerBar != null)
+                {
+                    CombinerBar.Background = defaultNavBg;
+                    CombinerBar.BorderBrush = defaultHairline;
+                }
+
+                UpdateTabThemeResources(
+                    stripBg: WpfColor.FromRgb(0x12, 0x13, 0x16),
+                    hoverBg: WpfColor.FromRgb(0x25, 0x27, 0x2B),
+                    selectedBg: WpfColor.FromRgb(0x2B, 0x2D, 0x30),
+                    selectedBorder: WpfColor.FromRgb(0x36, 0x39, 0x3E),
+                    fg: WpfColor.FromRgb(0x94, 0x9B, 0xA4),
+                    selectedFg: WpfColor.FromRgb(0xF2, 0xF3, 0xF5));
+            }
+        }
+
+        private void UpdateTabThemeResources(
+            WpfColor stripBg,
+            WpfColor hoverBg,
+            WpfColor selectedBg,
+            WpfColor selectedBorder,
+            WpfColor fg,
+            WpfColor selectedFg)
+        {
+            SetFrozenBrushResource("TabStripBgBrush", stripBg);
+            SetFrozenBrushResource("TabHoverBgBrush", hoverBg);
+            SetFrozenBrushResource("TabSelectedBgBrush", selectedBg);
+            SetFrozenBrushResource("TabSelectedBorderBrush", selectedBorder);
+            SetFrozenBrushResource("TabFgBrush", fg);
+            SetFrozenBrushResource("TabSelectedFgBrush", selectedFg);
+        }
+
+        private void SetFrozenBrushResource(string key, WpfColor color)
+        {
+            var brush = new System.Windows.Media.SolidColorBrush(color);
+            brush.Freeze();
+            Resources[key] = brush;
+        }
+
+        private void InitializeSnowOverlay()
+        {
+            if (_snowOverlayWindow != null) return;
+            _snowOverlayWindow = new SnowOverlayWindow(this);
+            _snowOverlayWindow.Show();
+        }
+
+        private void BtnSnowToggle_Click(object? sender, RoutedEventArgs e)
+        {
+            if (_snowOverlayWindow == null)
+            {
+                InitializeSnowOverlay();
+                if (TxtSnowToggleIcon != null) TxtSnowToggleIcon.Opacity = 1.0;
+                return;
+            }
+
+            bool nextState = !_snowOverlayWindow.IsSnowEnabled;
+            _snowOverlayWindow.SetSnowEnabled(nextState);
+            if (TxtSnowToggleIcon != null)
+                TxtSnowToggleIcon.Opacity = nextState ? 1.0 : 0.35;
+        }
+
+        private void BtnSnakeGame_Click(object? sender, RoutedEventArgs e)
+        {
+            if (_snakeOverlayWindow == null || !_snakeOverlayWindow.IsLoaded)
+            {
+                _snakeOverlayWindow = new SnakeOverlayWindow
+                {
+                    Owner = this
+                };
+                _snakeOverlayWindow.Closed += (_, _) => _snakeOverlayWindow = null;
+                _snakeOverlayWindow.Show();
+                _snakeOverlayWindow.Focus();
+                return;
+            }
+
+            if (_snakeOverlayWindow.IsVisible)
+            {
+                _snakeOverlayWindow.PauseAndHide();
+            }
+            else
+            {
+                _snakeOverlayWindow.PrepareForShow();
+                _snakeOverlayWindow.Show();
+                _snakeOverlayWindow.Focus();
+            }
         }
 
         private async void BrowserWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)

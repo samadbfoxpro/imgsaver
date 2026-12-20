@@ -49,6 +49,7 @@ namespace imgsaver
         public bool LockExactDimensions { get; set; } = false;
         public int HoverPreviewScale { get; set; } = 100;
         public bool RecordDiagnosticLog { get; set; } = false;
+        public string BrowserTheme { get; set; } = "winter_frost"; // "winter_frost", "default"
 
         // List of hosts that should not use page cache (only cookies/login cache)
         public List<string> NoCacheHosts { get; set; } = new List<string>();

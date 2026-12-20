@@ -332,20 +332,30 @@
                 <ScrollViewer x:Name="DashboardView" Grid.Column="1" VerticalScrollBarVisibility="Auto" Visibility="Visible">
                     <StackPanel Margin="16,12,16,14">
 
-                        <!-- ══ HERO BANNER ══ -->
-                        <Border CornerRadius="16" Height="98" ClipToBounds="True" BorderThickness="1" BorderBrush="#1D4ED8">
+                        <!-- ══ HERO BANNER (WINTER FROST) ══ -->
+                        <Border CornerRadius="16" Height="98" ClipToBounds="True" BorderThickness="1.2" BorderBrush="#667DD3FC">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#091C4A" Offset="0"/>
-                                    <GradientStop Color="#0E2D78" Offset="0.5"/>
-                                    <GradientStop Color="#150E3A" Offset="1"/>
+                                    <GradientStop Color="#091628" Offset="0"/>
+                                    <GradientStop Color="#122B49" Offset="0.5"/>
+                                    <GradientStop Color="#0A1A30" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Grid>
-                                <!-- Background Ambient Light -->
-                                <Ellipse Width="160" Height="160" Fill="#2563EB" Opacity="0.18" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="40,-40,0,0">
-                                    <Ellipse.Effect><BlurEffect Radius="40"/></Ellipse.Effect>
-                                </Ellipse>
+                                <!-- Winter Frost Banner Texture -->
+                                <Image Source="pack://application:,,,/Assets/winter_frost_header.png"
+                                       Stretch="UniformToFill"
+                                       Opacity="0.65"
+                                       IsHitTestVisible="False"/>
+                                <Border IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#99091628" Offset="0"/>
+                                            <GradientStop Color="#440E2744" Offset="0.5"/>
+                                            <GradientStop Color="#99091628" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
 
                                 <Grid Margin="18,0">
                                     <Grid.ColumnDefinitions>
@@ -362,17 +372,19 @@
 
                                     <!-- Center Welcome Text -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0" FlowDirection="RightToLeft">
-                                        <TextBlock Text="به Image Saver Pro خوش آمدید!" FontSize="16" FontWeight="Bold" Foreground="White"/>
-                                        <TextBlock Text="ابزار حرفه‌ای شما برای ساخت، مدیریت و پردازش تصاویر و پرامپت‌ها از سراسر وب" FontSize="11" Foreground="#93C5FD" Margin="0,5,0,0"/>
+                                        <TextBlock Text="به Image Saver Pro خوش آمدید!" FontSize="16" FontWeight="Bold" Foreground="#F0F9FF"/>
+                                        <TextBlock Text="ابزار حرفه‌ای شما برای ساخت، مدیریت و پردازش تصاویر و پرامپت‌ها از سراسر وب" FontSize="11" Foreground="#BAE6FD" Margin="0,5,0,0"/>
                                     </StackPanel>
 
-                                    <!-- Right Stylized Mountain / Sun Graphic -->
+                                    <!-- Right Frosted Snowy Peaks Graphic -->
                                     <Canvas Grid.Column="2" Width="100" Height="80" VerticalAlignment="Center">
-                                        <Ellipse Canvas.Left="60" Canvas.Top="8" Width="16" Height="16" Fill="#F59E0B">
-                                            <Ellipse.Effect><DropShadowEffect Color="#F59E0B" BlurRadius="12" Opacity="0.8"/></Ellipse.Effect>
-                                        </Ellipse>
-                                        <Path Data="M 10,70 L 45,25 L 75,70 Z" Fill="#3B82F6" Opacity="0.8"/>
-                                        <Path Data="M 40,70 L 70,35 L 95,70 Z" Fill="#8B5CF6" Opacity="0.7"/>
+                                        <TextBlock Canvas.Left="62" Canvas.Top="6" Text="❄" FontSize="18" Foreground="#E0F2FE" Opacity="0.9">
+                                            <TextBlock.Effect><DropShadowEffect Color="#38BDF8" BlurRadius="10" Opacity="0.85"/></TextBlock.Effect>
+                                        </TextBlock>
+                                        <Path Data="M 10,70 L 45,24 L 75,70 Z" Fill="#38BDF8" Opacity="0.65"/>
+                                        <Path Data="M 33,40 L 45,24 L 55,40 L 48,37 L 45,42 L 40,37 Z" Fill="#F0F9FF" Opacity="0.9"/>
+                                        <Path Data="M 42,70 L 72,34 L 96,70 Z" Fill="#7DD3FC" Opacity="0.55"/>
+                                        <Path Data="M 62,46 L 72,34 L 80,46 L 75,44 L 72,48 L 68,44 Z" Fill="#F0F9FF" Opacity="0.85"/>
                                     </Canvas>
                                 </Grid>
                             </Grid>

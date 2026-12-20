@@ -104,7 +104,8 @@ namespace imgsaver
             var bits = new List<int>(totalDataCodewords * 8);
             AppendBits(bits, 0b0100, 4);
             int countBitLen = spec.Version <= 9 ? 8 : 16;
-            int maxBytes = Math.Min(utf8.Length, totalDataCodewords - 3);
+            int headerBytes = spec.Version <= 9 ? 2 : 3;
+            int maxBytes = Math.Min(utf8.Length, totalDataCodewords - headerBytes);
             AppendBits(bits, maxBytes, countBitLen);
             for (int i = 0; i < maxBytes; i++)
                 AppendBits(bits, utf8[i], 8);
@@ -418,18 +419,19 @@ namespace imgsaver
                 rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
             int bits = ((data << 10) | rem) ^ 0x5412;
 
+            // Matrix is indexed as matrix[y, x] (row, col)
             for (int i = 0; i <= 5; i++)
-                matrix[8, i] = ((bits >> i) & 1) != 0;
-            matrix[8, 7] = ((bits >> 6) & 1) != 0;
+                matrix[i, 8] = ((bits >> i) & 1) != 0;
+            matrix[7, 8] = ((bits >> 6) & 1) != 0;
             matrix[8, 8] = ((bits >> 7) & 1) != 0;
-            matrix[7, 8] = ((bits >> 8) & 1) != 0;
+            matrix[8, 7] = ((bits >> 8) & 1) != 0;
             for (int i = 9; i < 15; i++)
-                matrix[14 - i, 8] = ((bits >> i) & 1) != 0;
+                matrix[8, 14 - i] = ((bits >> i) & 1) != 0;
 
             for (int i = 0; i < 8; i++)
-                matrix[size - 1 - i, 8] = ((bits >> i) & 1) != 0;
+                matrix[8, size - 1 - i] = ((bits >> i) & 1) != 0;
             for (int i = 8; i < 15; i++)
-                matrix[8, size - 15 + i] = ((bits >> i) & 1) != 0;
+                matrix[size - 15 + i, 8] = ((bits >> i) & 1) != 0;
         }
 
         private static void WriteVersionInfo(bool[,] matrix, int version)
