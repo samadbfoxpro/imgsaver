@@ -113,6 +113,7 @@ namespace imgsaver
             SaveCurrentProxySettings(); // Initialize proxy tracking
             RefreshBookmarksUI();
             UpdateProfileUIBadge();
+            FitWindowToWorkArea();
 
             this.StateChanged += (s, e) =>
             {
@@ -306,6 +307,24 @@ namespace imgsaver
                 if (MaximizeIconPath != null) MaximizeIconPath.Data = (Geometry)FindResource("IconMaximize");
                 if (BtnMaximize != null) BtnMaximize.ToolTip = "بزرگ کردن";
             }
+        }
+
+        private void FitWindowToWorkArea()
+        {
+            var workArea = SystemParameters.WorkArea;
+            if (workArea.Width <= 0 || workArea.Height <= 0) return;
+
+            this.MinWidth = Math.Min(700, Math.Max(480, workArea.Width - 24));
+            this.MinHeight = Math.Min(500, Math.Max(360, workArea.Height - 24));
+
+            double maxFitW = Math.Max(this.MinWidth, workArea.Width - 16);
+            double maxFitH = Math.Max(this.MinHeight, workArea.Height - 16);
+
+            if (this.Width > maxFitW) this.Width = maxFitW;
+            if (this.Height > maxFitH) this.Height = maxFitH;
+
+            this.Left = Math.Max(workArea.Left, workArea.Left + (workArea.Width - this.Width) / 2);
+            this.Top = Math.Max(workArea.Top, workArea.Top + (workArea.Height - this.Height) / 2);
         }
 
         private void InitializeStatusTimer()

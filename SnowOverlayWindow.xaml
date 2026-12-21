@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:imgsaver"
         Title="SnowOverlay"
+        FlowDirection="LeftToRight"
         Height="112"
         WindowStyle="None"
         AllowsTransparency="True"

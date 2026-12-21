@@ -1236,8 +1236,16 @@ namespace imgsaver
                         {
                             TxtTitle.Text = rawText.Trim();
                             TxtTitle.IsEnabled = true;
-                            this.Activate();
-                            TxtTitle.Focus();
+                            try
+                            {
+                                var settings = BrowserSettings.Load();
+                                if (settings.AutoFocusMiniClip)
+                                {
+                                    this.Activate();
+                                    TxtTitle.Focus();
+                                }
+                            }
+                            catch { }
                             UpdateState();
                             CheckAutoSaveTrigger();
                             AppLogManager.Log("MiniClip", "تنظیم فیلد عنوان مینی‌کلیپ‌برد", $"عنوان به '{TxtTitle.Text}' تغییر یافت.", "SUCCESS");
@@ -1918,8 +1926,33 @@ namespace imgsaver
             {
                 _lastSavedMainTitle = mainTitle;
             }
+            bool saveInAdditionalTitleFolder = false;
+            try { saveInAdditionalTitleFolder = BrowserSettings.Load().SaveInAdditionalTitleFolder; } catch { }
+
+            string targetFolder = savePath;
             string title = mainTitle;
-            if (IsAdditionalTitleEnabled && !string.IsNullOrWhiteSpace(AdditionalTitle)) title += " " + AdditionalTitle.Trim();
+            if (IsAdditionalTitleEnabled && !string.IsNullOrWhiteSpace(AdditionalTitle))
+            {
+                string addTitleTrimmed = AdditionalTitle.Trim();
+                if (saveInAdditionalTitleFolder)
+                {
+                    string safeFolder = SanitizeFileName(addTitleTrimmed);
+                    if (!string.IsNullOrWhiteSpace(safeFolder))
+                    {
+                        targetFolder = Path.Combine(savePath, safeFolder);
+                        if (!Directory.Exists(targetFolder))
+                            Directory.CreateDirectory(targetFolder);
+                    }
+                    else
+                    {
+                        title += " " + addTitleTrimmed;
+                    }
+                }
+                else
+                {
+                    title += " " + addTitleTrimmed;
+                }
+            }
             if (string.IsNullOrEmpty(title)) { if (!IsCompactMode) TxtTitle.Focus(); return; }
 
             string safeTitle = SanitizeFileName(title);
@@ -1937,10 +1970,10 @@ namespace imgsaver
                     var item = _capturedImages[i];
                     string ext = item.OriginalPath != null ? Path.GetExtension(item.OriginalPath) : ".png";
                     string currentTitle = _capturedImages.Count > 1 ? $"{safeTitle} ({i + 1})" : safeTitle;
-                    string imgPath = Path.Combine(savePath, currentTitle + ext);
-                    string txtPath = Path.Combine(savePath, currentTitle + ".txt");
+                    string imgPath = Path.Combine(targetFolder, currentTitle + ext);
+                    string txtPath = Path.Combine(targetFolder, currentTitle + ".txt");
                     int counter = 1;
-                    while (File.Exists(imgPath)) { imgPath = Path.Combine(savePath, $"{currentTitle} ({counter}){ext}"); txtPath = Path.Combine(savePath, $"{currentTitle} ({counter}).txt"); counter++; }
+                    while (File.Exists(imgPath)) { imgPath = Path.Combine(targetFolder, $"{currentTitle} ({counter}){ext}"); txtPath = Path.Combine(targetFolder, $"{currentTitle} ({counter}).txt"); counter++; }
 
                     if (item.OriginalPath != null && File.Exists(item.OriginalPath))
                     {

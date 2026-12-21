@@ -12,12 +12,12 @@
     </WindowChrome.WindowChrome>
     
     <Window.Resources>
-        <SolidColorBrush x:Key="TabStripBgBrush" Color="#121316"/>
-        <SolidColorBrush x:Key="TabHoverBgBrush" Color="#25272B"/>
-        <SolidColorBrush x:Key="TabSelectedBgBrush" Color="#2B2D30"/>
-        <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#36393E"/>
-        <SolidColorBrush x:Key="TabFgBrush" Color="#949BA4"/>
-        <SolidColorBrush x:Key="TabSelectedFgBrush" Color="#F2F3F5"/>
+        <SolidColorBrush x:Key="TabStripBgBrush" Color="#09131E"/>
+        <SolidColorBrush x:Key="TabHoverBgBrush" Color="#132538"/>
+        <SolidColorBrush x:Key="TabSelectedBgBrush" Color="#162C42"/>
+        <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#38BDF8"/>
+        <SolidColorBrush x:Key="TabFgBrush" Color="#94B8D4"/>
+        <SolidColorBrush x:Key="TabSelectedFgBrush" Color="#F0F9FF"/>
 
         <Style x:Key="FrostCaptionBtnStyle" TargetType="Button">
             <Setter Property="Width" Value="34"/>
@@ -199,8 +199,8 @@
                     <!-- Title & Profile Badge -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <!-- Globe Icon -->
-                        <Path x:Name="TitleGlobeIcon" Data="{StaticResource IconGlobe}" Fill="#949BA4" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="TxtTitleHeader" Text="Dataset Browser" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="#949BA4" Margin="0,0,12,0"/>
+                        <Path x:Name="TitleGlobeIcon" Data="{StaticResource IconGlobe}" Fill="#949BA4" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <TextBlock x:Name="TxtTitleHeader" Text="Dataset Browser" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="#949BA4" Margin="0,0,12,0" Visibility="Collapsed"/>
 
                         <!-- Active Account Profile Badge Button -->
                         <Button x:Name="BtnAccountProfile"
@@ -560,7 +560,7 @@
             </Border>
 
             <!-- ROW 2: BOOKMARKS BAR -->
-            <Border x:Name="BookmarksBorder" Grid.Row="2" Background="#2B2D30" BorderBrush="#36393E" BorderThickness="0,0,0,1" Height="32" SizeChanged="BookmarksBorder_SizeChanged">
+            <Border x:Name="BookmarksBorder" Grid.Row="2" Background="#0D1A28" BorderBrush="#1C3650" BorderThickness="0,0,0,1" Height="36" SizeChanged="BookmarksBorder_SizeChanged">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -593,12 +593,13 @@
                                     <ControlTemplate TargetType="TabItem">
                                         <Border x:Name="TabBorder"
                                                 Height="34"
-                                                MinWidth="120"
-                                                MaxWidth="200"
-                                                Margin="2,4,2,0"
-                                                BorderBrush="Transparent"
-                                                BorderThickness="1,1.5,1,0"
-                                                CornerRadius="8,8,0,0"
+                                                MinWidth="130"
+                                                MaxWidth="215"
+                                                Margin="3,4,3,0"
+                                                Background="#0E1C2B"
+                                                BorderBrush="#1A324A"
+                                                BorderThickness="1,2,1,0"
+                                                CornerRadius="10,10,0,0"
                                                 Cursor="Hand"
                                                 MouseRightButtonUp="TabItem_MouseRightButtonUp">
                                             <Border.ContextMenu>

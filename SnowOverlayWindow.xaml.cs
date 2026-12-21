@@ -206,16 +206,10 @@ namespace imgsaver
 
             try
             {
-                var source = PresentationSource.FromVisual(this);
-                if (source?.CompositionTarget == null) return;
-
-                Point screenDip = source.CompositionTarget.TransformFromDevice.Transform(new Point(cursor.X, cursor.Y));
-                double localX = screenDip.X - Left;
-                double localY = screenDip.Y - Top;
-
-                if (localX >= 0 && localX <= ActualWidth && localY >= 0 && localY <= ActualHeight)
+                Point local = SnowCanvas.PointFromScreen(new Point(cursor.X, cursor.Y));
+                if (local.X >= 0 && local.X <= SnowCanvas.ActualWidth && local.Y >= 0 && local.Y <= SnowCanvas.ActualHeight)
                 {
-                    SnowCanvas.BrushSnowAt(localX, localY, moveSpeed);
+                    SnowCanvas.BrushSnowAt(local.X, local.Y, moveSpeed);
                 }
             }
             catch

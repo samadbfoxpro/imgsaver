@@ -82,6 +82,7 @@ namespace imgsaver
                     ChkLockExactDimensions.IsChecked = settings.LockExactDimensions;
                 if (CmbHoverPreviewScale.SelectedIndex < 0)
                     SelectHoverPreviewScale(CmbHoverPreviewScale, settings.HoverPreviewScale > 0 ? settings.HoverPreviewScale : 100);
+                ChkSaveInAdditionalTitleFolder.IsChecked = settings.SaveInAdditionalTitleFolder;
 
                 RecordingManager.LoadState();
                 ChkSequentialMode.IsChecked = RecordingManager.SequentialMode;
@@ -182,6 +183,7 @@ namespace imgsaver
                 settings.MinImageHeight = minHeight;
                 settings.LockExactDimensions = ChkLockExactDimensions.IsChecked == true;
                 if (int.TryParse(hoverScale, out int hs)) settings.HoverPreviewScale = hs;
+                settings.SaveInAdditionalTitleFolder = ChkSaveInAdditionalTitleFolder.IsChecked == true;
                 settings.Save();
 
                 RecordingManager.SequentialMode = ChkSequentialMode.IsChecked == true;

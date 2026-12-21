@@ -814,6 +814,16 @@ namespace imgsaver
             </div>
             <div class=""row"">
                 <div class=""row-info"">
+                    <h3>فوکوس خودکار مینی‌کلیپ روی عنوان</h3>
+                    <p>وقتی عکس و پرامپت آماده شد، پنجره مینی‌کلیپ فعال شود و مکان‌نما روی فیلد عنوان برود</p>
+                </div>
+                <label class=""switch"">
+                    <input type=""checkbox"" id=""chkAutoFocusMiniClip"" onchange=""saveAllSettings()"">
+                    <span class=""slider""></span>
+                </label>
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
                     <h3>مخفی‌سازی خودکار نوار وضعیت پایین</h3>
                     <p>پنهان شدن نوار وضعیت پس از بارگیری کامل صفحه</p>
                 </div>
@@ -1074,6 +1084,7 @@ namespace imgsaver
                 ShowAutoPastePins: document.getElementById('chkShowAutoPastePins').checked,
                 AutoPastePinsOpacity: parseInt(document.getElementById('rngPinsOpacity').value) || 100,
                 ShowFloatingRecordPlayer: document.getElementById('chkShowRecordPlayer').checked,
+                AutoFocusMiniClip: document.getElementById('chkAutoFocusMiniClip') ? document.getElementById('chkAutoFocusMiniClip').checked : true,
                 AutoHideStatus: document.getElementById('chkAutoHideStatus').checked,
                 BrowserTheme: document.getElementById('selBrowserTheme') ? document.getElementById('selBrowserTheme').value : 'winter_frost',
                 ProxyMode: document.getElementById('selProxyMode').value,
@@ -1170,6 +1181,7 @@ namespace imgsaver
                 document.getElementById('lblPinsOpacityVal').innerText = s.AutoPastePinsOpacity + '%';
             }
             if (s.ShowFloatingRecordPlayer !== undefined) document.getElementById('chkShowRecordPlayer').checked = s.ShowFloatingRecordPlayer;
+            if (s.AutoFocusMiniClip !== undefined && document.getElementById('chkAutoFocusMiniClip')) document.getElementById('chkAutoFocusMiniClip').checked = s.AutoFocusMiniClip;
             if (s.AutoHideStatus !== undefined) document.getElementById('chkAutoHideStatus').checked = s.AutoHideStatus;
             const activeTheme = s.BrowserTheme || 'winter_frost';
             if (document.getElementById('selBrowserTheme')) document.getElementById('selBrowserTheme').value = activeTheme;

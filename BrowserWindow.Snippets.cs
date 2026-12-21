@@ -1024,6 +1024,7 @@ window.addEventListener('focus', function() {
                         if (sData["ShowAutoPastePins"] != null) _currentSettings.ShowAutoPastePins = sData["ShowAutoPastePins"]!.Value<bool>();
                         if (sData["AutoPastePinsOpacity"] != null) _currentSettings.AutoPastePinsOpacity = sData["AutoPastePinsOpacity"]!.Value<int>();
                         if (sData["ShowFloatingRecordPlayer"] != null) _currentSettings.ShowFloatingRecordPlayer = sData["ShowFloatingRecordPlayer"]!.Value<bool>();
+                        if (sData["AutoFocusMiniClip"] != null) _currentSettings.AutoFocusMiniClip = sData["AutoFocusMiniClip"]!.Value<bool>();
                         if (sData["AutoHideStatus"] != null) _currentSettings.AutoHideStatus = sData["AutoHideStatus"]!.Value<bool>();
                         if (sData["BrowserTheme"] != null) _currentSettings.BrowserTheme = sData["BrowserTheme"]!.ToString();
                         if (sData["ProxyMode"] != null) _currentSettings.ProxyMode = sData["ProxyMode"]!.ToString();

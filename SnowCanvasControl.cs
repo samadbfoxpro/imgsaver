@@ -10,10 +10,10 @@ namespace imgsaver
 {
     public class SnowCanvasControl : FrameworkElement
     {
-        private const int FlakeCount = 55;
+        private const int FlakeCount = 60;
         private const int MaxScatterParticles = 48;
         private const int ColumnCount = 180;
-        private const float MaxSnowHeight = 32f;
+        private const float MaxSnowHeight = 24f;
 
         private struct Snowflake
         {
@@ -94,16 +94,16 @@ namespace imgsaver
 
         private Snowflake CreateFlake(double width, double startY)
         {
-            double radius = 1.3 + _rng.NextDouble() * 2.1;
+            double radius = 0.75 + _rng.NextDouble() * 1.15;
             return new Snowflake
             {
                 X = _rng.NextDouble() * Math.Max(10, width),
                 Y = startY,
-                Vy = 0.55 + _rng.NextDouble() * 0.95 + radius * 0.14,
-                Vx = (_rng.NextDouble() - 0.5) * 0.25,
+                Vy = 0.40 + _rng.NextDouble() * 0.65 + radius * 0.12,
+                Vx = (_rng.NextDouble() - 0.5) * 0.20,
                 Radius = radius,
                 Phase = _rng.NextDouble() * Math.PI * 2.0,
-                PhaseSpeed = 0.03 + _rng.NextDouble() * 0.04,
+                PhaseSpeed = 0.025 + _rng.NextDouble() * 0.035,
                 Tier = _rng.Next(0, FlakeCoreBrushes.Length)
             };
         }
@@ -134,12 +134,12 @@ namespace imgsaver
                 {
                     if (_snowDepth[col] < MaxSnowHeight)
                     {
-                        float add = (float)(0.42 * f.Radius);
+                        float add = (float)(0.12 * f.Radius);
                         _snowDepth[col] = Math.Min(MaxSnowHeight, _snowDepth[col] + add);
                         if (col > 0)
-                            _snowDepth[col - 1] = Math.Min(MaxSnowHeight, _snowDepth[col - 1] + add * 0.45f);
+                            _snowDepth[col - 1] = Math.Min(MaxSnowHeight, _snowDepth[col - 1] + add * 0.55f);
                         if (col < ColumnCount - 1)
-                            _snowDepth[col + 1] = Math.Min(MaxSnowHeight, _snowDepth[col + 1] + add * 0.45f);
+                            _snowDepth[col + 1] = Math.Min(MaxSnowHeight, _snowDepth[col + 1] + add * 0.55f);
                     }
 
                     f = CreateFlake(w, -4 - _rng.NextDouble() * 14);
@@ -152,7 +152,7 @@ namespace imgsaver
                 float prev = i > 0 ? _snowDepth[i - 1] : _snowDepth[i];
                 float curr = _snowDepth[i];
                 float next = i < ColumnCount - 1 ? _snowDepth[i + 1] : _snowDepth[i];
-                _smoothBuffer[i] = curr * 0.92f + (prev + next) * 0.04f;
+                _smoothBuffer[i] = curr * 0.86f + (prev + next) * 0.07f;
             }
             Array.Copy(_smoothBuffer, _snowDepth, ColumnCount);
 

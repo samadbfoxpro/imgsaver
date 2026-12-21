@@ -625,17 +625,145 @@
                 <StackPanel>
                     <StackPanel.Resources>
                         <Style x:Key="SettingsCardStyle" TargetType="Border">
-                            <Setter Property="Background" Value="#1A1B20"/>
-                            <Setter Property="BorderBrush" Value="#292C35"/>
+                            <Setter Property="Background" Value="#0E1C2B"/>
+                            <Setter Property="BorderBrush" Value="#1E3A54"/>
                             <Setter Property="BorderThickness" Value="1"/>
-                            <Setter Property="CornerRadius" Value="8"/>
-                            <Setter Property="Padding" Value="14"/>
-                            <Setter Property="Margin" Value="0,0,0,12"/>
+                            <Setter Property="CornerRadius" Value="12"/>
+                            <Setter Property="Padding" Value="18,16"/>
+                            <Setter Property="Margin" Value="0,0,0,14"/>
+                        </Style>
+
+                        <!-- Toggle Switch Style for CheckBox (matches Browser Winter Frost Settings) -->
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Foreground" Value="#F1F5F9"/>
+                            <Setter Property="FontSize" Value="12.5"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                                            <Grid Width="42" Height="22" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <Border x:Name="Track" CornerRadius="11" Background="#24384E" BorderBrush="#35516E" BorderThickness="1"/>
+                                                <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="#E2E8F0" HorizontalAlignment="Left" Margin="3,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Track" Property="Background" Value="#0EA5E9"/>
+                                                <Setter TargetName="Track" Property="BorderBrush" Value="#38BDF8"/>
+                                                <Setter TargetName="Thumb" Property="Fill" Value="White"/>
+                                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Track" Property="BorderBrush" Value="#7DD3FC"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontSize" Value="12.5"/>
+                        </Style>
+
+                        <Style TargetType="TextBox">
+                            <Setter Property="Background" Value="#09131E"/>
+                            <Setter Property="Foreground" Value="#F1F5F9"/>
+                            <Setter Property="BorderBrush" Value="#1E3A54"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="FontSize" Value="12.5"/>
+                            <Setter Property="Padding" Value="8,4"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="6">
+                                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsFocused" Value="True">
+                                                <Setter Property="BorderBrush" Value="#38BDF8"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <!-- Dark ComboBox Style (fixes ugly white native dropdown) -->
+                        <Style TargetType="ComboBox">
+                            <Setter Property="Background" Value="#09131E"/>
+                            <Setter Property="Foreground" Value="#F1F5F9"/>
+                            <Setter Property="BorderBrush" Value="#254866"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="Padding" Value="10,4"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ComboBox">
+                                        <Grid>
+                                            <ToggleButton Name="ToggleButton"
+                                                          Background="{TemplateBinding Background}"
+                                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                                          Focusable="False"
+                                                          IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                          ClickMode="Press">
+                                                <ToggleButton.Template>
+                                                    <ControlTemplate TargetType="ToggleButton">
+                                                        <Border x:Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition/>
+                                                                    <ColumnDefinition Width="24"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Path Grid.Column="1" Fill="#7DD3FC" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0 0 L 4 4 L 8 0 Z"/>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Border" Property="Background" Value="#12263A"/>
+                                                                <Setter TargetName="Border" Property="BorderBrush" Value="#38BDF8"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </ToggleButton.Template>
+                                            </ToggleButton>
+                                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False"
+                                                              Content="{TemplateBinding SelectionBoxItem}"
+                                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                              Margin="10,0,28,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                                <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                                    <Border Background="#0E1C2B" BorderBrush="#254866" BorderThickness="1" CornerRadius="6"/>
+                                                    <ScrollViewer Margin="2" SnapsToDevicePixels="True">
+                                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                                    </ScrollViewer>
+                                                </Grid>
+                                            </Popup>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </Style>
                     </StackPanel.Resources>
 
-                    <!-- Settings Top Navigation Bar -->
-                    <Border Background="#15161A" BorderBrush="#2A2D38" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                    <!-- Settings Top Navigation Bar (Arctic Frost Banner) -->
+                    <Border BorderBrush="#254866" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,16">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#0A1724" Offset="0"/>
+                                <GradientStop Color="#122B45" Offset="0.5"/>
+                                <GradientStop Color="#0A1724" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -654,13 +782,15 @@
 
                             <!-- Center Title -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Path Data="{StaticResource IconSettings}" Fill="#06B6D4" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="تنظیمات برنامه (Settings)" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#0F2A3A" BorderBrush="#1F4E66" BorderThickness="1" Margin="0,0,9,0">
+                                    <Path Data="{StaticResource IconSettings}" Fill="#38BDF8" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="تنظیمات برنامه (Settings)" FontSize="14.5" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
                             </StackPanel>
 
                             <!-- Save Settings Button -->
                             <Button x:Name="BtnSaveSettings" Click="BtnSaveSettings_Click" 
-                                    Grid.Column="2" Height="34" Padding="14,0" Cursor="Hand" Style="{StaticResource PrimaryButtonStyle}">
+                                    Grid.Column="2" Height="34" Padding="16,0" Cursor="Hand" Style="{StaticResource PrimaryButtonStyle}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Data="{StaticResource IconCheck}" Fill="White" Width="11" Height="11" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="ذخیره تنظیمات" FontSize="11.5" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
@@ -787,10 +917,13 @@
                     <!-- Card 2: Language & General -->
                     <Border Style="{StaticResource SettingsCardStyle}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource IconGlobe}" Fill="#4ADE80" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="زبان و رابط کاربری (Language &amp; Display)" FontSize="12.5" FontWeight="Bold" Foreground="#4ADE80" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#122B1E" BorderBrush="#1F4D34" BorderThickness="1" Margin="0,0,10,0">
+                                    <Path Data="{StaticResource IconGlobe}" Fill="#4ADE80" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="زبان و رابط کاربری (Language &amp; Display)" FontSize="13" FontWeight="Bold" Foreground="#4ADE80" VerticalAlignment="Center"/>
                             </StackPanel>
+                            <Border Height="1" Background="#22293A" Margin="0,0,0,12"/>
 
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -809,10 +942,13 @@
                     <!-- Card 3: Storage & Folders -->
                     <Border Style="{StaticResource SettingsCardStyle}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource IconFolder}" Fill="#FBBF24" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="مسیرهای ذخیره‌سازی و رسانه (Storage &amp; Folders)" FontSize="12.5" FontWeight="Bold" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#2E2410" BorderBrush="#594318" BorderThickness="1" Margin="0,0,10,0">
+                                    <Path Data="{StaticResource IconFolder}" Fill="#FBBF24" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="مسیرهای ذخیره‌سازی و رسانه (Storage &amp; Folders)" FontSize="13" FontWeight="Bold" Foreground="#FBBF24" VerticalAlignment="Center"/>
                             </StackPanel>
+                            <Border Height="1" Background="#22293A" Margin="0,0,0,12"/>
 
                             <!-- Save Path -->
                             <TextBlock Text="مسیر پیش‌فرض ذخیره تصاویر:" FontSize="11" Foreground="#CBD5E1" Margin="0,0,0,4"/>
@@ -852,10 +988,34 @@
                     <!-- Card 4: Mini-Clip Automation -->
                     <Border Style="{StaticResource SettingsCardStyle}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource IconCombiner}" Fill="#A78BFA" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="اتوماسیون کلیپ‌بورد (Mini-Clip Automation)" FontSize="12.5" FontWeight="Bold" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#241A38" BorderBrush="#46316E" BorderThickness="1" Margin="0,0,10,0">
+                                    <Path Data="{StaticResource IconCombiner}" Fill="#A78BFA" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="اتوماسیون کلیپ‌بورد (Mini-Clip Automation)" FontSize="13" FontWeight="Bold" Foreground="#A78BFA" VerticalAlignment="Center"/>
                             </StackPanel>
+                            <Border Height="1" Background="#22293A" Margin="0,0,0,12"/>
+
+                            <!-- Save in Additional Title Subfolder -->
+                            <Border Background="#112236" BorderBrush="#254A6F" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox x:Name="ChkSaveInAdditionalTitleFolder"
+                                                  Content="ذخیره در پوشه عنوان اضافی (مینی‌کلیپ)"
+                                                  Foreground="#E0F2FE" FontSize="11.5" FontWeight="SemiBold"
+                                                  VerticalContentAlignment="Center"/>
+                                        <Border Width="16" Height="16" CornerRadius="8" Background="#1E3A5F" BorderBrush="#60A5FA" BorderThickness="1" Margin="8,0,0,0" Cursor="Help" VerticalAlignment="Center">
+                                            <Border.ToolTip>
+                                                <ToolTip Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#38BDF8" BorderThickness="1" Padding="10,7" MaxWidth="320"
+                                                         Content="با فعال کردن این گزینه، اگر در مینی‌کلیپ بخش «عنوان اضافی» مقدار داشته باشد، یک پوشه با همان نام داخل مسیر ذخیره ساخته شده و عکس و فایل متنی داخل آن ذخیره می‌شوند. اگر پوشه از قبل وجود داشته باشد، بدون ساخت مجدد، در همان پوشه ادامه ذخیره انجام می‌شود."/>
+                                            </Border.ToolTip>
+                                            <TextBlock Text="!" Foreground="#E0F2FE" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="ساخت خودکار پوشه هم‌نام با «عنوان اضافی» و ادامه ذخیره در همان پوشه"
+                                               FontSize="10.5" Foreground="#93C5FD" Margin="22,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
 
                             <CheckBox x:Name="ChkAutoSaveEnabled" Content="ذخیره خودکار تصاویر کلیپ‌بورد" Foreground="#CBD5E1" FontSize="11.5" Margin="0,0,0,8"/>
                             
@@ -895,10 +1055,13 @@
                     <!-- Card 5: Image Dimensions & Auto Import -->
                     <Border Style="{StaticResource SettingsCardStyle}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource IconDownload}" Fill="#38BDF8" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="قفل و فیلتر ابعاد تصویر (عرض و ارتفاع)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#0F2638" BorderBrush="#1C486B" BorderThickness="1" Margin="0,0,10,0">
+                                    <Path Data="{StaticResource IconDownload}" Fill="#38BDF8" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="قفل و فیلتر ابعاد تصویر (عرض و ارتفاع)" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                             </StackPanel>
+                            <Border Height="1" Background="#22293A" Margin="0,0,0,12"/>
 
                             <!-- Dimensions -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -947,6 +1110,8 @@
                                     <ComboBoxItem Content="3. زنگ دو نُت (Dual Chime)"/>
                                     <ComboBoxItem Content="4. کلیک دیجیتال (Crisp Click)"/>
                                     <ComboBoxItem Content="5. ملودی موفقیت (Success Triad)"/>
+                                    <ComboBoxItem Content="6. شاتر دوربین (Camera Shutter)"/>
+                                    <ComboBoxItem Content="7. اسکرین‌شات (Screenshot Snap)"/>
                                 </ComboBox>
                                 <Button Grid.Column="2" Content="▶ تست صدا" Click="BtnTestMiniClipSound_Click" Height="32" Padding="14,0" Margin="8,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Cursor="Hand"/>
                             </Grid>

@@ -1,180 +1,309 @@
 <Window x:Class="imgsaver.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource Lbl_Settings_Title}" Width="450" Height="760"
+        Title="{DynamicResource Lbl_Settings_Title}" Width="510" Height="790"
+        MinWidth="460" MinHeight="600"
         Background="Transparent" WindowStyle="None" AllowsTransparency="True"
         WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="32" GlassFrameThickness="0" CornerRadius="8"/>
+        <WindowChrome CaptionHeight="36" GlassFrameThickness="0" CornerRadius="10"/>
     </WindowChrome.WindowChrome>
-    <Border Background="{StaticResource BackgroundBrush}" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+
+    <Window.Resources>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="#1B1E26"/>
+            <Setter Property="BorderBrush" Value="#2D3342"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="InfoExclamationBadge" TargetType="Border">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#1E3A5F"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Help"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#0284C7"/>
+                    <Setter Property="BorderBrush" Value="#BAE6FD"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="InfoTooltipStyle" TargetType="ToolTip">
+            <Setter Property="Background" Value="#0F172A"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="MaxWidth" Value="300"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{StaticResource BackgroundBrush}" CornerRadius="10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="32"/>
+                <RowDefinition Height="36"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Border Background="{StaticResource TitleBarBrush}" CornerRadius="8,8,0,0" FlowDirection="LeftToRight" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+
+            <!-- Title Bar -->
+            <Border Grid.Row="0" Background="{StaticResource TitleBarBrush}" CornerRadius="10,10,0,0" FlowDirection="LeftToRight" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" BorderBrush="#262B36" BorderThickness="0,0,0,1">
                 <Grid>
-                    <TextBlock Text="{DynamicResource Lbl_Settings_Title}" VerticalAlignment="Center" Margin="12,0" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ForegroundBrush}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
+                        <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"
+                              Fill="#38BDF8" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0"/>
+                        <TextBlock Text="{DynamicResource Lbl_Settings_Title}" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource ForegroundBrush}"/>
+                    </StackPanel>
                     <Button Content="✕" HorizontalAlignment="Right" Style="{StaticResource TitleBarCloseButtonStyle}" Click="BtnClose_Click"/>
                 </Grid>
             </Border>
+
+            <!-- Scrollable Categorized Content -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="20">
-                    <!-- Language Selection -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="{DynamicResource Lbl_Language}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}" Margin="0,0,15,0"/>
-                        <ComboBox x:Name="CmbLanguage" Width="120" Height="28" VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="English" Tag="en"/>
-                            <ComboBoxItem Content="فارسی" Tag="fa"/>
-                        </ComboBox>
-                    </StackPanel>
+                <StackPanel Margin="16,14,16,8">
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                    <!-- 1. General & Language -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#172A46" Margin="0,0,8,0">
+                                    <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.79 4.21,10.21L9,15V16A2,2 0 0,0 11,18M17.9,17.39C17.64,16.58 16.9,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.78 20,8.65 20,12C20,14.08 19.2,15.97 17.9,17.39Z"
+                                          Fill="#38BDF8" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Lbl_Language}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="CmbLanguage" Width="140" Height="30" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="English" Tag="en"/>
+                                    <ComboBoxItem Content="فارسی" Tag="fa"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Text="{DynamicResource Lbl_Storage_Location}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <Grid Margin="0,0,0,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtSavePath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0" 
-                                 Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                        <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowse_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </Grid>
+                    <!-- 2. Folders & Storage -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#2B2412" Margin="0,0,8,0">
+                                    <Path Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"
+                                          Fill="#FBBF24" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Lbl_Storage_Location}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtSavePath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
+                                         Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowse_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
 
-                    <TextBlock Text="{DynamicResource Lbl_Shared_Folder}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <CheckBox x:Name="ChkUseCustomDataFolder" Content="{DynamicResource Chk_Custom_Folder}"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When enabled, prompt library JSON files are read from and saved to the selected folder. Program settings stay local to this app copy."/>
-                    <Grid Margin="0,0,0,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtCustomDataFolder" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
-                                 Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                        <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseCustomDataFolder_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </Grid>
+                            <TextBlock Text="{DynamicResource Lbl_Shared_Folder}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,6" Foreground="{StaticResource ForegroundBrush}"/>
+                            <CheckBox x:Name="ChkUseCustomDataFolder" Content="{DynamicResource Chk_Custom_Folder}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,8" VerticalContentAlignment="Center"
+                                      ToolTip="When enabled, prompt library JSON files are read from and saved to the selected folder. Program settings stay local to this app copy."/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtCustomDataFolder" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
+                                         Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseCustomDataFolder_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                            <TextBlock Text="{DynamicResource Lbl_Gallery_Folder}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,2" Foreground="{StaticResource ForegroundBrush}"/>
+                            <TextBlock Text="{DynamicResource Lbl_Gallery_Desc}" FontSize="10.5" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtGalleryPath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
+                                         Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseGallery_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Text="{DynamicResource Lbl_Gallery_Folder}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <TextBlock Text="{DynamicResource Lbl_Gallery_Desc}" FontSize="11" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,0,10"/>
-                    <Grid Margin="0,0,0,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtGalleryPath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
-                                 Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                        <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseGallery_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </Grid>
+                    <!-- 3. Mini-Clip & Saving -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#122B24" Margin="0,0,8,0">
+                                    <Path Data="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M7,7H17V5H19V19H5V5H7V7Z"
+                                          Fill="#34D399" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Lbl_MiniClip_Autosave}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                            <!-- New Feature: Save in Additional Title Subfolder -->
+                            <Border Background="#112236" BorderBrush="#254A6F" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox x:Name="ChkSaveInAdditionalTitleFolder"
+                                                  Content="ذخیره در پوشه عنوان اضافی (مینی‌کلیپ)"
+                                                  Foreground="#E0F2FE" FontWeight="SemiBold"
+                                                  VerticalContentAlignment="Center"/>
+                                        <Border Style="{StaticResource InfoExclamationBadge}">
+                                            <Border.ToolTip>
+                                                <ToolTip Style="{StaticResource InfoTooltipStyle}"
+                                                         Content="با فعال کردن این گزینه، اگر در مینی‌کلیپ بخش «عنوان اضافی» مقدار داشته باشد، یک پوشه با همان نام داخل مسیر ذخیره ساخته شده و عکس و فایل متنی داخل آن ذخیره می‌شوند. اگر پوشه از قبل وجود داشته باشد، بدون ساخت مجدد، در همان پوشه ادامه ذخیره انجام می‌شود."/>
+                                            </Border.ToolTip>
+                                            <TextBlock Text="!" Foreground="#E0F2FE" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="ساخت خودکار پوشه هم‌نام با «عنوان اضافی» و ادامه ذخیره در همان پوشه"
+                                               FontSize="10.5" Foreground="#93C5FD" Margin="22,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
 
-                    <TextBlock Text="{DynamicResource Lbl_MiniClip_Autosave}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <CheckBox x:Name="ChkAutoSaveEnabled" Content="{DynamicResource Chk_Autosave_Enabled}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <CheckBox x:Name="ChkAutoSaveDelay" Content="{DynamicResource Chk_Autosave_Delay}" 
-                                  Foreground="{StaticResource ForegroundBrush}" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
-                        <TextBlock Text="{DynamicResource Lbl_Delay_Sec}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,8,0"/>
-                        <TextBox x:Name="TxtAutoSaveDelaySeconds" Text="10" Width="50" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                 Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                    </StackPanel>
-                    <CheckBox x:Name="ChkAutoCaptureExtraTemplate" Content="{DynamicResource Chk_AutoCapture_Extra}" IsChecked="True"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When Mini-Clip sees copied text containing [extra], it replaces the previous extra template automatically."/>
-                    <CheckBox x:Name="ChkAutoCopyExtraTemplateOutput" Content="{DynamicResource Chk_AutoCopy_Extra}" IsChecked="True"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When Mini-Clip receives a copied [extra] template, it automatically combines it with the selected Extra and copies the final text back to Windows clipboard."/>
-                    <CheckBox x:Name="ChkAutoCopyTagReplacerOutput" Content="{DynamicResource Chk_AutoCopy_TagReplacer}" IsChecked="True"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When Mini-Clip receives a copied tag (PH) template, it automatically replaces the placeholders and copies the final text back to Windows clipboard."/>
-                    <CheckBox x:Name="ChkReplacePositivePromptOnClipboardText" Content="{DynamicResource Chk_Replace_Pos}" IsChecked="True"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When disabled, Mini-Clip keeps the first POS text until POS is cleared manually or after saving."/>
-                    <CheckBox x:Name="ChkSpiSyncPreserveBasePrompt" Content="{DynamicResource Chk_Preserve_Base}"
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When enabled, SPI Sync keeps the current Mini-Clip POS/base text and only randomizes the Persona/Extra item. The selected item title is stored as Additional Title."/>
-                    <CheckBox x:Name="ChkUseTagReplacerForMiniClip" Content="{DynamicResource Chk_Use_Tag_Replacer}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                              ToolTip="When enabled, Mini-Clip will use sequential placeholder replacement (e.g. [PH_1], [PH_2]) instead of simple [extra] replacement."/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <TextBlock Text="{DynamicResource Lbl_Tag_Prefix}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
-                        <TextBox x:Name="TxtTagReplacerPrefix" Text="PH_" Width="60" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                 Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="{DynamicResource Lbl_Collect_Before_Save}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
-                        <TextBox x:Name="TxtAutoSaveCount" Text="1" Width="50" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                 Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                    </StackPanel>
+                            <CheckBox x:Name="ChkAutoSaveEnabled" Content="{DynamicResource Chk_Autosave_Enabled}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                                <CheckBox x:Name="ChkAutoSaveDelay" Content="{DynamicResource Chk_Autosave_Delay}"
+                                          Foreground="{StaticResource ForegroundBrush}" VerticalContentAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Text="{DynamicResource Lbl_Delay_Sec}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtAutoSaveDelaySeconds" Text="10" Width="50" Height="26" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                         Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkAutoCaptureExtraTemplate" Content="{DynamicResource Chk_AutoCapture_Extra}" IsChecked="True"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When Mini-Clip sees copied text containing [extra], it replaces the previous extra template automatically."/>
+                            <CheckBox x:Name="ChkAutoCopyExtraTemplateOutput" Content="{DynamicResource Chk_AutoCopy_Extra}" IsChecked="True"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When Mini-Clip receives a copied [extra] template, it automatically combines it with the selected Extra and copies the final text back to Windows clipboard."/>
+                            <CheckBox x:Name="ChkAutoCopyTagReplacerOutput" Content="{DynamicResource Chk_AutoCopy_TagReplacer}" IsChecked="True"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When Mini-Clip receives a copied tag (PH) template, it automatically replaces the placeholders and copies the final text back to Windows clipboard."/>
+                            <CheckBox x:Name="ChkReplacePositivePromptOnClipboardText" Content="{DynamicResource Chk_Replace_Pos}" IsChecked="True"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When disabled, Mini-Clip keeps the first POS text until POS is cleared manually or after saving."/>
+                            <CheckBox x:Name="ChkSpiSyncPreserveBasePrompt" Content="{DynamicResource Chk_Preserve_Base}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When enabled, SPI Sync keeps the current Mini-Clip POS/base text and only randomizes the Persona/Extra item. The selected item title is stored as Additional Title."/>
+                            <CheckBox x:Name="ChkUseTagReplacerForMiniClip" Content="{DynamicResource Chk_Use_Tag_Replacer}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"
+                                      ToolTip="When enabled, Mini-Clip will use sequential placeholder replacement (e.g. [PH_1], [PH_2]) instead of simple [extra] replacement."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                                <TextBlock Text="{DynamicResource Lbl_Tag_Prefix}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
+                                <TextBox x:Name="TxtTagReplacerPrefix" Text="PH_" Width="64" Height="26" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                         Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="{DynamicResource Lbl_Collect_Before_Save}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
+                                <TextBox x:Name="TxtAutoSaveCount" Text="1" Width="54" Height="26" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                         Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource Lbl_Hover_Preview_Scale}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
+                                <ComboBox x:Name="CmbHoverPreviewScale" Width="140" Height="26" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_25}" Tag="25"/>
+                                    <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_50}" Tag="50"/>
+                                    <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_75}" Tag="75"/>
+                                    <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_100}" Tag="100"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="{DynamicResource Lbl_Hover_Preview_Scale}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
-                        <ComboBox x:Name="CmbHoverPreviewScale" Width="140" Height="28" VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_25}" Tag="25"/>
-                            <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_50}" Tag="50"/>
-                            <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_75}" Tag="75"/>
-                            <ComboBoxItem Content="{DynamicResource Lbl_Preview_Scale_100}" Tag="100"/>
-                        </ComboBox>
-                    </StackPanel>
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                    <!-- 4. Image Filter & Dimensions -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#24193A" Margin="0,0,8,0">
+                                    <Path Data="M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19M8.5,13.5L11,16.5L14.5,12L19,18H5L8.5,13.5Z"
+                                          Fill="#A78BFA" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Lbl_Min_Dimensions}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Lbl_Min_Dimensions_Desc}" FontSize="10.5" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                                <TextBlock Text="{DynamicResource Lbl_Width_Px}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
+                                <TextBox x:Name="TxtMinImageWidth" Text="50" Width="64" Height="26" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                         Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                <TextBlock Text="{DynamicResource Lbl_Height_Px}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="20,0,10,0"/>
+                                <TextBox x:Name="TxtMinImageHeight" Text="50" Width="64" Height="26" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                         Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkLockExactDimensions" Content="{DynamicResource Chk_Lock_Exact_Dimensions}"
+                                      Foreground="{StaticResource ForegroundBrush}" VerticalContentAlignment="Center"
+                                      ToolTip="{DynamicResource Chk_Lock_Exact_Dimensions_Tip}"/>
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Text="{DynamicResource Lbl_Min_Dimensions}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <TextBlock Text="{DynamicResource Lbl_Min_Dimensions_Desc}" FontSize="11" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,0,10"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <TextBlock Text="{DynamicResource Lbl_Width_Px}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
-                        <TextBox x:Name="TxtMinImageWidth" Text="50" Width="60" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                 Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                        <TextBlock Text="{DynamicResource Lbl_Height_Px}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="20,0,10,0"/>
-                        <TextBox x:Name="TxtMinImageHeight" Text="50" Width="60" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                 Padding="2,0" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                    </StackPanel>
-                    <CheckBox x:Name="ChkLockExactDimensions" Content="{DynamicResource Chk_Lock_Exact_Dimensions}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,15" VerticalContentAlignment="Center"
-                              ToolTip="{DynamicResource Chk_Lock_Exact_Dimensions_Tip}"/>
+                    <!-- 5. Auto-Import -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#0F2A33" Margin="0,0,8,0">
+                                    <Path Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"
+                                          Fill="#22D3EE" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Chk_AutoImport}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkAutoImportEnabled" Content="{DynamicResource Chk_AutoImport}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,8" VerticalContentAlignment="Center"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtAutoImportPath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0"
+                                         Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseAutoImport_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
-                    <CheckBox x:Name="ChkAutoImportEnabled" Content="{DynamicResource Chk_AutoImport}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
-                    <Grid Margin="0,0,0,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtAutoImportPath" IsReadOnly="True" VerticalContentAlignment="Center" Height="32" Padding="8,0" 
-                                 Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource ForegroundBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                        <Button Grid.Column="1" Content="{DynamicResource Lbl_Browse}" Click="BtnBrowseAutoImport_Click" Width="80" Margin="8,0,0,0" Height="32" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </Grid>
+                    <!-- 6. Recorder & Injector -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Border Width="24" Height="24" CornerRadius="6" Background="#331720" Margin="0,0,8,0">
+                                    <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"
+                                          Fill="#FB7185" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Lbl_Recorder_Settings}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource ForegroundBrush}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkSequentialMode" Content="{DynamicResource Chk_Sequential}"
+                                      Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,9" VerticalContentAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <TextBlock Text="{DynamicResource Lbl_Default_Slot}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
+                                <ComboBox x:Name="CmbDefaultSlot" Width="110" Height="26">
+                                    <ComboBoxItem Content="Slot 1"/>
+                                    <ComboBoxItem Content="Slot 2"/>
+                                </ComboBox>
+                            </StackPanel>
 
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
+                            <Border Height="1" Background="#2D3342" Margin="0,0,0,10"/>
 
-                    <TextBlock Text="{DynamicResource Lbl_Recorder_Settings}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <CheckBox x:Name="ChkSequentialMode" Content="{DynamicResource Chk_Sequential}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="{DynamicResource Lbl_Default_Slot}" VerticalAlignment="Center" Foreground="{StaticResource ForegroundMutedBrush}" Margin="0,0,10,0"/>
-                        <ComboBox x:Name="CmbDefaultSlot" Width="100" Height="28">
-                            <ComboBoxItem Content="Slot 1"/>
-                            <ComboBoxItem Content="Slot 2"/>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Opacity="0.3" Margin="0,0,0,15"/>
-
-                    <TextBlock Text="{DynamicResource Lbl_Injector_Settings}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" Foreground="{StaticResource ForegroundBrush}"/>
-                    <CheckBox x:Name="ChkRandomOnlyFavorites" Content="{DynamicResource Chk_Favorites_Only}" 
-                              Foreground="{StaticResource ForegroundBrush}" Margin="0,0,0,20" VerticalContentAlignment="Center"/>
-
-                    <Button Content="{DynamicResource Btn_Save_Close}" Click="BtnSave_Click" HorizontalAlignment="Right" Width="120" Height="36" Margin="0,0,0,20"/>
+                            <TextBlock Text="{DynamicResource Lbl_Injector_Settings}" FontSize="12.5" FontWeight="Bold" Margin="0,0,0,8" Foreground="{StaticResource ForegroundBrush}"/>
+                            <CheckBox x:Name="ChkRandomOnlyFavorites" Content="{DynamicResource Chk_Favorites_Only}"
+                                      Foreground="{StaticResource ForegroundBrush}" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
+
+            <!-- Footer Save Bar -->
+            <Border Grid.Row="2" Background="#14171E" BorderBrush="#262B36" BorderThickness="0,1,0,0" CornerRadius="0,0,10,10" Padding="16,10">
+                <Button Content="{DynamicResource Btn_Save_Close}" Click="BtnSave_Click" HorizontalAlignment="Right" Width="140" Height="34"/>
+            </Border>
         </Grid>
     </Border>
 </Window>

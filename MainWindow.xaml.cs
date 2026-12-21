@@ -841,6 +841,8 @@ namespace imgsaver
                     SelectHoverPreviewScale(CmbHoverPreviewScale, 100);
                 }
 
+                ChkSaveInAdditionalTitleFolder.IsChecked = BrowserSettings.Load().SaveInAdditionalTitleFolder;
+
                 string galleryConfigPath = DataPathManager.GetSettingsFilePath("gallery_config.txt");
                 if (File.Exists(galleryConfigPath))
                 {
@@ -866,7 +868,7 @@ namespace imgsaver
 
                 var soundSettings = MiniClipSoundPlayer.LoadSettings();
                 if (ChkMiniClipSoundEnabled != null) ChkMiniClipSoundEnabled.IsChecked = soundSettings.Enabled;
-                if (CmbMiniClipSoundModel != null) CmbMiniClipSoundModel.SelectedIndex = Math.Clamp(soundSettings.SoundIndex, 0, 4);
+                if (CmbMiniClipSoundModel != null) CmbMiniClipSoundModel.SelectedIndex = Math.Clamp(soundSettings.SoundIndex, 0, 6);
                 int clampedVol = Math.Clamp(soundSettings.Volume, 0, 100);
                 if (SliderMiniClipSoundVolume != null) SliderMiniClipSoundVolume.Value = clampedVol;
                 UpdateMiniClipVolumeVisual(clampedVol);
@@ -980,6 +982,7 @@ namespace imgsaver
                 bSettings.MinImageWidth = minWidth;
                 bSettings.MinImageHeight = minHeight;
                 bSettings.LockExactDimensions = ChkLockExactDimensions.IsChecked == true;
+                bSettings.SaveInAdditionalTitleFolder = ChkSaveInAdditionalTitleFolder.IsChecked == true;
                 if (int.TryParse(hoverScale, out int parsedScale))
                     bSettings.HoverPreviewScale = parsedScale;
                 bSettings.Save();
@@ -992,7 +995,7 @@ namespace imgsaver
                 MiniClipSoundPlayer.SaveSettings(new MiniClipSoundSettings
                 {
                     Enabled = ChkMiniClipSoundEnabled?.IsChecked == true,
-                    SoundIndex = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 4) : 0,
+                    SoundIndex = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 6) : 0,
                     Volume = SliderMiniClipSoundVolume != null ? (int)Math.Clamp(SliderMiniClipSoundVolume.Value, 0, 100) : 70
                 });
 
@@ -1126,7 +1129,7 @@ namespace imgsaver
 
         private void BtnTestMiniClipSound_Click(object sender, RoutedEventArgs e)
         {
-            int idx = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 4) : 0;
+            int idx = CmbMiniClipSoundModel != null ? Math.Clamp(CmbMiniClipSoundModel.SelectedIndex, 0, 6) : 0;
             int vol = SliderMiniClipSoundVolume != null ? (int)Math.Clamp(SliderMiniClipSoundVolume.Value, 0, 100) : 70;
             MiniClipSoundPlayer.PlayPreview(idx, vol);
         }
