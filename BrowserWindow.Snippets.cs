@@ -1015,6 +1015,8 @@ window.addEventListener('focus', function() {
                         if (sData["MuteAudio"] != null) _currentSettings.MuteAudio = sData["MuteAudio"]!.Value<bool>();
                         if (sData["DisableBrowserCache"] != null) _currentSettings.DisableBrowserCache = sData["DisableBrowserCache"]!.Value<bool>();
                         if (sData["CacheMediaOnly"] != null) _currentSettings.CacheMediaOnly = sData["CacheMediaOnly"]!.Value<bool>();
+                        if (sData["CacheComfyUiSharedPath"] != null) _currentSettings.CacheComfyUiSharedPath = sData["CacheComfyUiSharedPath"]!.Value<bool>();
+                        if (sData["BlockComfyUiTemplates"] != null) _currentSettings.BlockComfyUiTemplates = sData["BlockComfyUiTemplates"]!.Value<bool>();
                         if (sData["RestoreSessionOnStartup"] != null) _currentSettings.RestoreSessionOnStartup = sData["RestoreSessionOnStartup"]!.Value<bool>();
                         if (sData["EnableCombinerBar"] != null) _currentSettings.EnableCombinerBar = sData["EnableCombinerBar"]!.Value<bool>();
                         if (sData["AutoImportImagesToMiniClip"] != null) _currentSettings.AutoImportImagesToMiniClip = sData["AutoImportImagesToMiniClip"]!.Value<bool>();
@@ -1869,11 +1871,12 @@ window.addEventListener('focus', function() {
                         opts.buttons = 0;
                         try {{ clickTarget.dispatchEvent(new PointerEvent('pointerup', opts)); }} catch (e) {{}}
                         try {{ clickTarget.dispatchEvent(new MouseEvent('mouseup', opts)); }} catch (e) {{}}
-                        try {{ clickTarget.dispatchEvent(new MouseEvent('click', opts)); }} catch (e) {{}}
                         if (typeof clickTarget.click === 'function') {{
                             clickTarget.click();
                         }} else if (typeof target.click === 'function') {{
                             target.click();
+                        }} else {{
+                            try {{ clickTarget.dispatchEvent(new MouseEvent('click', opts)); }} catch (e) {{}}
                         }}
                     }} catch (e) {{}}
                 }})();";

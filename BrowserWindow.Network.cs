@@ -159,6 +159,18 @@ namespace imgsaver
 
             if (_currentSettings == null) return;
             var ctx = e.ResourceContext;
+            if (_currentSettings.BlockComfyUiTemplates && IsComfyUiTemplatePreview(lowerUri, ctx))
+            {
+                if (sender is CoreWebView2 wv)
+                {
+                    e.Response = wv.Environment.CreateWebResourceResponse(null, 403, "Forbidden", "");
+                    if (BrowserDiagnosticLogger.IsEnabled)
+                    {
+                        BrowserDiagnosticLogger.Log("NET", "BLOCKED_BY_APP", "403 Forbidden: ComfyUI template preview blocked (BlockComfyUiTemplates=true)", $"Context={ctx} | URL={uri}");
+                    }
+                }
+                return;
+            }
             if (!_currentSettings.LoadImages && IsImageContext(ctx, lowerUri))
             {
                 if (sender is CoreWebView2 wv)
@@ -269,6 +281,7 @@ namespace imgsaver
                     BrowserDiagnosticLogger.Log("NET", "RESPONSE", $"Status={statusCode} {reason} [{method}] -> {uri}", $"Size={size}B");
                 }
             }
+            if (e.Response == null) return;
             bool servedFromDiskCache = HasImgSaverCacheHit(e.Response);
             if (size > 0)
             {
@@ -1054,17 +1067,77 @@ namespace imgsaver
             return IsMediaOrFontResource(CoreWebView2WebResourceContext.Other, uri);
         }
 
+        private static bool IsComfyUiTemplatePreview(string lowerUri, CoreWebView2WebResourceContext ctx)
+        {
+            if (lowerUri.Contains("/view?") || lowerUri.Contains("/view/"))
+                return false;
+
+            bool isTemplatePath = lowerUri.Contains("/templates/")
+                || lowerUri.Contains("/workflow_templates/")
+                || lowerUri.Contains("/api/workflow_templates")
+                || lowerUri.Contains("templates.comfy.org");
+
+            if (!isTemplatePath) return false;
+
+            bool isMediaCtx = ctx == CoreWebView2WebResourceContext.Image
+                || ctx == CoreWebView2WebResourceContext.Media;
+
+            bool isMediaExt = lowerUri.Contains(".mp4") || lowerUri.Contains(".webm")
+                || lowerUri.Contains(".webp") || lowerUri.Contains(".png")
+                || lowerUri.Contains(".jpg") || lowerUri.Contains(".jpeg")
+                || lowerUri.Contains(".gif") || lowerUri.Contains(".avif");
+
+            return isMediaCtx || isMediaExt;
+        }
+
+        private bool IsSharedComfyUiStaticAsset(Uri parsedUri)
+        {
+            if (_currentSettings?.CacheComfyUiSharedPath != true) return false;
+            string host = parsedUri.Host.ToLowerInvariant();
+            bool isTunnelHost = host.EndsWith(".trycloudflare.com")
+                || host.EndsWith(".gradio.live")
+                || host.EndsWith(".ngrok-free.app")
+                || host.EndsWith(".ngrok.io")
+                || host.EndsWith(".loca.lt");
+            if (!isTunnelHost) return false;
+
+            string path = parsedUri.AbsolutePath.ToLowerInvariant();
+
+            // Never share/cache dynamic ComfyUI API or live endpoints
+            if (path.StartsWith("/api/") || path.StartsWith("/ws") || path.StartsWith("/view")
+                || path.StartsWith("/upload") || path.StartsWith("/prompt") || path.StartsWith("/queue")
+                || path.StartsWith("/history") || path.StartsWith("/object_info") || path.StartsWith("/system_stats"))
+                return false;
+
+            // Only share static frontend assets (bundles, custom node UI scripts, fonts, locales, icons)
+            bool isStaticDir = path.StartsWith("/assets/")
+                || path.StartsWith("/extensions/")
+                || path.StartsWith("/locales/")
+                || path.StartsWith("/scripts/")
+                || path == "/favicon.ico";
+
+            bool isStaticExt = path.EndsWith(".js") || path.EndsWith(".mjs") || path.EndsWith(".css")
+                || path.EndsWith(".woff2") || path.EndsWith(".woff") || path.EndsWith(".ttf")
+                || path.EndsWith(".otf") || path.EndsWith(".svg") || path.EndsWith(".wasm")
+                || path.EndsWith(".ico");
+
+            return isStaticDir || isStaticExt;
+        }
+
         private string? GetCacheFilePath(string uri, CoreWebView2WebResourceResponseView? response = null)
         {
             try
             {
                 Uri parsedUri = new Uri(uri);
-                string host = SanitizeHostForCache(parsedUri.Host);
-                string siteFolder = Path.Combine(_permanentCacheFolder, host);
+                bool useSharedComfyCache = IsSharedComfyUiStaticAsset(parsedUri);
+                string siteFolder = useSharedComfyCache
+                    ? Path.Combine(_permanentCacheFolder, "_comfyui_shared")
+                    : Path.Combine(_permanentCacheFolder, SanitizeHostForCache(parsedUri.Host));
+                string cacheKey = useSharedComfyCache ? parsedUri.AbsolutePath : uri;
                 string lowerUri = uri.ToLowerInvariant();
                 using (MD5 md5 = MD5.Create())
                 {
-                    byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(uri));
+                    byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(cacheKey));
                     string filename = BitConverter.ToString(hash).Replace("-", "").ToLower();
                     if (lowerUri.Contains(".webp")) filename += ".webp";
                     else if (lowerUri.Contains(".png")) filename += ".png";

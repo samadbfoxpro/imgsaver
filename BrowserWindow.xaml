@@ -548,8 +548,8 @@
                             <TextBlock x:Name="TxtSnowToggleIcon" Text="❄" FontSize="14" Foreground="#BAE6FD" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Button>
 
-                        <Button x:Name="BtnSnakeGame" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnSnakeGame_Click" ToolTip="بازی مار سکه‌خور (نیمه‌شفاف)">
-                            <TextBlock Text="🐍" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <Button x:Name="BtnDriftGame" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnDriftGame_Click" ToolTip="بازی دریفت ماشینی (شفاف)">
+                            <TextBlock Text="🏎" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Button>
 
                         <Button x:Name="BtnBrowserSettings" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnBrowserSettings_Click" ToolTip="تنظیمات">

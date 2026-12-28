@@ -25,7 +25,7 @@ namespace imgsaver
         private ICollectionView _characterView;
         private ICollectionView _promptView;
         private ICollectionView _extraView;
-        private ICollectionView _extraPromptView;
+        private ICollectionView? _extraPromptView;
         private Random _random = new Random();
         private readonly Dictionary<string, HashSet<string>> _randomHistoryByPool = new();
 
@@ -35,10 +35,10 @@ namespace imgsaver
         private bool _isExtraLocked = false;
         private bool _isUsingCustomExtra = false;
         private string _currentCustomExtraText = "";
-        private CharacterPersona _currentPersona = null;
-        private BasePrompt _currentPrompt = null;
-        private ExtraItem _currentExtra = null;
-        private ExtraPrompt _currentExtraPrompt = null;
+        private CharacterPersona? _currentPersona = null;
+        private BasePrompt? _currentPrompt = null;
+        private ExtraItem? _currentExtra = null;
+        private ExtraPrompt? _currentExtraPrompt = null;
 
         public PersonaInjectorWindow()
         {

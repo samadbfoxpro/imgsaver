@@ -43,7 +43,7 @@ namespace imgsaver
         private const long ChromiumDiskCacheBytes = 4L * 1024L * 1024L * 1024L;
         private BrowserSettings _currentSettings = null!;
         private string _typeBuffer = "";
-        private SnakeOverlayWindow? _snakeOverlayWindow;
+        private DriftOverlayWindow? _driftOverlayWindow;
         private SnowOverlayWindow? _snowOverlayWindow;
         private DispatcherTimer _statusFadeTimer = null!;
         private readonly Dictionary<TabItem, (TextBlock HeaderText, Border LoadingBadge)> _tabHeaderMap = new();
@@ -585,11 +585,10 @@ namespace imgsaver
             _browserInputRecorder.OnStopRequested -= StopBrowserRecordingAndSave;
             _browserInputRecorder.Dispose();
             _browserRecordingPlayer.Stop();
-            if (_snakeOverlayWindow != null)
+            if (_driftOverlayWindow != null)
             {
-                _snakeOverlayWindow.ForceSaveAndShutdown();
-                _snakeOverlayWindow.Close();
-                _snakeOverlayWindow = null;
+                _driftOverlayWindow.Close();
+                _driftOverlayWindow = null;
             }
             if (_snowOverlayWindow != null)
             {
@@ -628,6 +627,26 @@ namespace imgsaver
 
             if (FrostTitleOverlay != null)
                 FrostTitleOverlay.Visibility = isFrost ? Visibility.Visible : Visibility.Collapsed;
+
+            if (isFrost)
+            {
+                InitializeSnowOverlay();
+                if (TxtSnowToggleIcon != null)
+                {
+                    TxtSnowToggleIcon.Visibility = Visibility.Visible;
+                    TxtSnowToggleIcon.Opacity = _snowOverlayWindow?.IsSnowEnabled == false ? 0.35 : 1.0;
+                }
+            }
+            else
+            {
+                if (_snowOverlayWindow != null)
+                {
+                    _snowOverlayWindow.Close();
+                    _snowOverlayWindow = null;
+                }
+                if (TxtSnowToggleIcon != null)
+                    TxtSnowToggleIcon.Visibility = Visibility.Collapsed;
+            }
 
             if (isFrost)
             {
@@ -847,6 +866,8 @@ namespace imgsaver
 
         private void InitializeSnowOverlay()
         {
+            bool isFrost = (_currentSettings?.BrowserTheme ?? "winter_frost") != "default";
+            if (!isFrost || !this.IsLoaded || !this.IsVisible) return;
             if (_snowOverlayWindow != null) return;
             _snowOverlayWindow = new SnowOverlayWindow(this);
             _snowOverlayWindow.Show();
@@ -867,29 +888,26 @@ namespace imgsaver
                 TxtSnowToggleIcon.Opacity = nextState ? 1.0 : 0.35;
         }
 
-        private void BtnSnakeGame_Click(object? sender, RoutedEventArgs e)
+        private void BtnDriftGame_Click(object? sender, RoutedEventArgs e)
         {
-            if (_snakeOverlayWindow == null || !_snakeOverlayWindow.IsLoaded)
+            if (_driftOverlayWindow == null || !_driftOverlayWindow.IsLoaded)
             {
-                _snakeOverlayWindow = new SnakeOverlayWindow
-                {
-                    Owner = this
-                };
-                _snakeOverlayWindow.Closed += (_, _) => _snakeOverlayWindow = null;
-                _snakeOverlayWindow.Show();
-                _snakeOverlayWindow.Focus();
+                _driftOverlayWindow = new DriftOverlayWindow(this);
+                _driftOverlayWindow.Closed += (_, _) => _driftOverlayWindow = null;
+                _driftOverlayWindow.Show();
+                _driftOverlayWindow.Focus();
                 return;
             }
 
-            if (_snakeOverlayWindow.IsVisible)
+            if (_driftOverlayWindow.IsVisible)
             {
-                _snakeOverlayWindow.PauseAndHide();
+                _driftOverlayWindow.Close();
+                _driftOverlayWindow = null;
             }
             else
             {
-                _snakeOverlayWindow.PrepareForShow();
-                _snakeOverlayWindow.Show();
-                _snakeOverlayWindow.Focus();
+                _driftOverlayWindow.Show();
+                _driftOverlayWindow.Focus();
             }
         }
 

@@ -24,14 +24,14 @@ namespace imgsaver
     {
         private class CapturedImageInfo
         {
-            public BitmapSource Bitmap { get; set; }
-            public string OriginalPath { get; set; }
+            public BitmapSource? Bitmap { get; set; }
+            public string? OriginalPath { get; set; }
         }
 
         private InputPlayer _playerRec = new InputPlayer();
-        private HwndSource _hwndSource;
-        private GlobalHook _globalHook;
-        private FileSystemWatcher _autoImportWatcher;
+        private HwndSource? _hwndSource;
+        private GlobalHook? _globalHook;
+        private FileSystemWatcher? _autoImportWatcher;
 
         private bool _hasImage = false;
         private bool _hasPositivePrompt = false;

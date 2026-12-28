@@ -74,8 +74,8 @@ namespace imgsaver
                 {
                     try
                     {
-                        string dataDir = Path.GetDirectoryName(PersonasFilePath);
-                        if (!Directory.Exists(dataDir)) Directory.CreateDirectory(dataDir);
+                        string? dataDir = Path.GetDirectoryName(PersonasFilePath);
+                        if (!string.IsNullOrEmpty(dataDir) && !Directory.Exists(dataDir)) Directory.CreateDirectory(dataDir);
                         File.Move(oldPath, PersonasFilePath);
                     }
                     catch { }

@@ -727,6 +727,26 @@ namespace imgsaver
                     <span class=""slider""></span>
                 </label>
             </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>کش مشترک ComfyUI (کولب / تانل)</h3>
+                    <p>فایل‌های ثابت رابط کاربری ComfyUI روی تانل‌های تغییرپذیر (مثل trycloudflare.com) از کش محلی خوانده شوند تا سرعت بالا بیاید و مصرف اینترنت کم شود</p>
+                </div>
+                <label class=""switch"">
+                    <input type=""checkbox"" id=""chkCacheComfyUiSharedPath"" onchange=""saveAllSettings()"">
+                    <span class=""slider""></span>
+                </label>
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>مسدودسازی پیش‌نمایش تمپلیت‌های ComfyUI</h3>
+                    <p>جلوگیری از دانلود عکس‌ها و ویدیوهای آماده پنل تمپلیت در صفحه اول ComfyUI برای صرفه‌جویی در اینترنت (پیش‌فرض روشن)</p>
+                </div>
+                <label class=""switch"">
+                    <input type=""checkbox"" id=""chkBlockComfyUiTemplates"" onchange=""saveAllSettings()"">
+                    <span class=""slider""></span>
+                </label>
+            </div>
         </div>
 
         <!-- Tools & MiniClip Section -->
@@ -1075,6 +1095,8 @@ namespace imgsaver
                 MuteAudio: document.getElementById('chkMuteAudio').checked,
                 DisableBrowserCache: document.getElementById('chkDisableCache').checked,
                 CacheMediaOnly: document.getElementById('chkCacheMediaOnly').checked,
+                CacheComfyUiSharedPath: document.getElementById('chkCacheComfyUiSharedPath').checked,
+                BlockComfyUiTemplates: document.getElementById('chkBlockComfyUiTemplates').checked,
                 RestoreSessionOnStartup: document.getElementById('chkRestoreSession').checked,
                 EnableCombinerBar: document.getElementById('chkEnableCombinerBar').checked,
                 AutoImportImagesToMiniClip: document.getElementById('chkAutoImportImages').checked,
@@ -1169,6 +1191,8 @@ namespace imgsaver
             if (s.MuteAudio !== undefined) document.getElementById('chkMuteAudio').checked = s.MuteAudio;
             if (s.DisableBrowserCache !== undefined) document.getElementById('chkDisableCache').checked = s.DisableBrowserCache;
             if (s.CacheMediaOnly !== undefined) document.getElementById('chkCacheMediaOnly').checked = s.CacheMediaOnly;
+            if (s.CacheComfyUiSharedPath !== undefined) document.getElementById('chkCacheComfyUiSharedPath').checked = s.CacheComfyUiSharedPath;
+            if (s.BlockComfyUiTemplates !== undefined) document.getElementById('chkBlockComfyUiTemplates').checked = s.BlockComfyUiTemplates;
             if (s.RestoreSessionOnStartup !== undefined) document.getElementById('chkRestoreSession').checked = s.RestoreSessionOnStartup;
             if (s.EnableCombinerBar !== undefined) document.getElementById('chkEnableCombinerBar').checked = s.EnableCombinerBar;
             if (s.AutoImportImagesToMiniClip !== undefined) document.getElementById('chkAutoImportImages').checked = s.AutoImportImagesToMiniClip;

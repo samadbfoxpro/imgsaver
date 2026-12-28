@@ -86,6 +86,8 @@ namespace imgsaver
                 ChkMuteAudio.Content = "بی‌صدا کردن صدای مرورگر";
                 ChkDisableCache.Content = "غیرفعال‌سازی کش مرورگر (بارگیری مجدد همه فایل‌ها)";
                 ChkCacheMediaOnly.Content = "کش فقط برای رسانه و فونت‌ها (لود اسکریپت‌ها از سرور)";
+                ChkCacheComfyUiSharedPath.Content = "کش مشترک ComfyUI برای کولب و تانل (بارگذاری سریع‌تر و مصرف کمتر)";
+                ChkBlockComfyUiTemplates.Content = "مسدودسازی پیش‌نمایش تمپلیت‌های ComfyUI (عکس و ویدیو)";
                 ChkRestoreSessionOnStartup.Content = "بازیابی تب‌ها و آخرین آدرس در شروع مرورگر";
                 ChkAutoImportImagesToMiniClip.Content = "ایمپورت خودکار تصاویر مرورگر به مینی کلیپ";
                 ChkShowMiniClipImageImportButtons.Content = "نمایش دکمه ایمپورت مینی کلیپ روی تصاویر بزرگ";
@@ -132,6 +134,8 @@ namespace imgsaver
                 ChkMuteAudio.Content = "Mute Browser Audio";
                 ChkDisableCache.Content = "Disable Browser Cache (Always load from network)";
                 ChkCacheMediaOnly.Content = "Cache Media & Fonts Only (Scripts/Buttons load from server)";
+                ChkCacheComfyUiSharedPath.Content = "Shared ComfyUI Cache for Colab/Tunnel (faster reload, less data)";
+                ChkBlockComfyUiTemplates.Content = "Block ComfyUI Template Previews (images/videos)";
                 ChkRestoreSessionOnStartup.Content = "Restore previous tabs and URL on startup";
                 ChkAutoImportImagesToMiniClip.Content = "Automatically import browser images to Mini Clip";
                 ChkShowMiniClipImageImportButtons.Content = "Show Mini Clip import button on large images";
@@ -162,6 +166,8 @@ namespace imgsaver
             ChkMuteAudio.IsChecked = settings.MuteAudio;
             ChkDisableCache.IsChecked = settings.DisableBrowserCache;
             ChkCacheMediaOnly.IsChecked = settings.CacheMediaOnly;
+            ChkCacheComfyUiSharedPath.IsChecked = settings.CacheComfyUiSharedPath;
+            ChkBlockComfyUiTemplates.IsChecked = settings.BlockComfyUiTemplates;
             ChkRestoreSessionOnStartup.IsChecked = settings.RestoreSessionOnStartup;
             ChkAutoImportImagesToMiniClip.IsChecked = settings.AutoImportImagesToMiniClip;
             ChkShowMiniClipImageImportButtons.IsChecked = settings.ShowMiniClipImageImportButtons;
@@ -410,6 +416,8 @@ namespace imgsaver
                 settings.MuteAudio = ChkMuteAudio.IsChecked == true;
                 settings.DisableBrowserCache = ChkDisableCache.IsChecked == true;
                 settings.CacheMediaOnly = ChkCacheMediaOnly.IsChecked == true;
+                settings.CacheComfyUiSharedPath = ChkCacheComfyUiSharedPath.IsChecked == true;
+                settings.BlockComfyUiTemplates = ChkBlockComfyUiTemplates.IsChecked == true;
                 settings.RestoreSessionOnStartup = ChkRestoreSessionOnStartup.IsChecked == true;
                 settings.AutoImportImagesToMiniClip = ChkAutoImportImagesToMiniClip.IsChecked == true;
                 settings.ShowMiniClipImageImportButtons = ChkShowMiniClipImageImportButtons.IsChecked == true;

@@ -1,0 +1,15 @@
+<Window x:Class="imgsaver.DriftOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:imgsaver"
+        Title="Drift Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        KeyDown="Window_KeyDown">
+    <Grid x:Name="RootGrid" Background="#01000000" MouseMove="RootGrid_MouseMove" MouseLeave="RootGrid_MouseLeave" MouseDown="RootGrid_MouseDown">
+        <local:DriftCanvas x:Name="GameCanvas" IsHitTestVisible="False"/>
+    </Grid>
+</Window>

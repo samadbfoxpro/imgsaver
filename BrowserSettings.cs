@@ -14,6 +14,8 @@ namespace imgsaver
         public bool MuteAudio { get; set; } = false;
         public bool DisableBrowserCache { get; set; } = false;
         public bool CacheMediaOnly { get; set; } = false;
+        public bool CacheComfyUiSharedPath { get; set; } = true;
+        public bool BlockComfyUiTemplates { get; set; } = true;
         public bool EnableEmbeddedMiniClip { get; set; } = false;
         public bool EnableCombinerBar { get; set; } = false;
         public bool AutoFocusMiniClip { get; set; } = true;
