@@ -19,6 +19,14 @@ namespace imgsaver
             bool showQuickPasteButton = _currentSettings?.ShowQuickPasteButton == true;
             bool enableAutoQuickPaste = (_currentSettings?.EnableAutoQuickPaste == true) && !_isAutoQuickPastePaused;
             bool showAutoPastePins = _currentSettings?.ShowAutoPastePins == true;
+            int targetTabNum = _currentSettings?.AutoPinTargetTabNumber ?? 0;
+            if (showAutoPastePins && targetTabNum > 0)
+            {
+                var ownerTab = GetTabItemForCoreWebView2(webView.CoreWebView2);
+                int tabIndex = ownerTab != null ? BrowserTabs.Items.IndexOf(ownerTab) : -1;
+                if (tabIndex >= 0 && (tabIndex + 1) != targetTabNum)
+                    showAutoPastePins = false;
+            }
             int autoPastePinsOpacity = _currentSettings?.AutoPastePinsOpacity ?? 100;
             double targetInputPinX = _currentSettings?.TargetInputPinX ?? 100;
             double targetInputPinY = _currentSettings?.TargetInputPinY ?? 150;
@@ -74,6 +82,9 @@ namespace imgsaver
                 bool showQuickPaste = _currentSettings?.ShowQuickPasteButton == true;
                 bool enableAutoQuickPaste = (_currentSettings?.EnableAutoQuickPaste == true) && !_isAutoQuickPastePaused;
                 bool showAutoPastePins = _currentSettings?.ShowAutoPastePins == true;
+                int targetTabNum = _currentSettings?.AutoPinTargetTabNumber ?? 0;
+                if (showAutoPastePins && targetTabNum > 0 && BrowserTabs.SelectedIndex >= 0 && (BrowserTabs.SelectedIndex + 1) != targetTabNum)
+                    showAutoPastePins = false;
                 int autoPastePinsOpacity = _currentSettings?.AutoPastePinsOpacity ?? 100;
                 double targetInputPinX = _currentSettings?.TargetInputPinX ?? 100;
                 double targetInputPinY = _currentSettings?.TargetInputPinY ?? 150;
@@ -1024,6 +1035,11 @@ window.addEventListener('focus', function() {
                         if (sData["ShowQuickPasteButton"] != null) _currentSettings.ShowQuickPasteButton = sData["ShowQuickPasteButton"]!.Value<bool>();
                         if (sData["EnableAutoQuickPaste"] != null) _currentSettings.EnableAutoQuickPaste = sData["EnableAutoQuickPaste"]!.Value<bool>();
                         if (sData["ShowAutoPastePins"] != null) _currentSettings.ShowAutoPastePins = sData["ShowAutoPastePins"]!.Value<bool>();
+                        if (sData["AutoPinTargetTabNumber"] != null) _currentSettings.AutoPinTargetTabNumber = Math.Clamp(sData["AutoPinTargetTabNumber"]!.Value<int>(), 0, 20);
+                        if (sData["ShowFloatingTabSwitcher"] != null) _currentSettings.ShowFloatingTabSwitcher = sData["ShowFloatingTabSwitcher"]!.Value<bool>();
+                        if (sData["FloatingTabSwitcherScale"] != null) _currentSettings.FloatingTabSwitcherScale = Math.Clamp(sData["FloatingTabSwitcherScale"]!.Value<int>(), 70, 160);
+                        if (sData["QuickSwitchTabA"] != null) _currentSettings.QuickSwitchTabA = Math.Clamp(sData["QuickSwitchTabA"]!.Value<int>(), 1, 20);
+                        if (sData["QuickSwitchTabB"] != null) _currentSettings.QuickSwitchTabB = Math.Clamp(sData["QuickSwitchTabB"]!.Value<int>(), 1, 20);
                         if (sData["AutoPastePinsOpacity"] != null) _currentSettings.AutoPastePinsOpacity = sData["AutoPastePinsOpacity"]!.Value<int>();
                         if (sData["ShowFloatingRecordPlayer"] != null) _currentSettings.ShowFloatingRecordPlayer = sData["ShowFloatingRecordPlayer"]!.Value<bool>();
                         if (sData["AutoFocusMiniClip"] != null) _currentSettings.AutoFocusMiniClip = sData["AutoFocusMiniClip"]!.Value<bool>();
@@ -1643,7 +1659,7 @@ window.addEventListener('focus', function() {
 
             try
             {
-                var browser = GetCurrentBrowser();
+                var browser = GetAutoPinTargetBrowser();
                 if (browser == null || browser.CoreWebView2 == null)
                 {
                     AppLogManager.Log("Browser", "عدم دسترسی به مرورگر فعال", "کنترل CoreWebView2 یا تب جاری مرورگر آماده نیست.", "WARN");
@@ -1766,7 +1782,7 @@ window.addEventListener('focus', function() {
 
             try
             {
-                var browser = GetCurrentBrowser();
+                var browser = GetAutoPinTargetBrowser();
                 if (browser == null || browser.CoreWebView2 == null)
                 {
                     AppLogManager.Log("Browser", "کلیک خودکار ناموفق", "CoreWebView2 مرورگر آماده نیست.", "WARN");

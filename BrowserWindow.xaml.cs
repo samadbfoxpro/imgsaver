@@ -44,6 +44,8 @@ namespace imgsaver
         private BrowserSettings _currentSettings = null!;
         private string _typeBuffer = "";
         private DriftOverlayWindow? _driftOverlayWindow;
+        private FloatingTabSwitcherWindow? _floatingTabSwitcher;
+        private TabItem? _autoPinTargetTab;
         private SnowOverlayWindow? _snowOverlayWindow;
         private DispatcherTimer _statusFadeTimer = null!;
         private readonly Dictionary<TabItem, (TextBlock HeaderText, Border LoadingBadge)> _tabHeaderMap = new();
@@ -114,6 +116,7 @@ namespace imgsaver
             RefreshBookmarksUI();
             UpdateProfileUIBadge();
             FitWindowToWorkArea();
+            PreviewKeyDown += BrowserWindow_QuickTabPreviewKeyDown;
 
             this.StateChanged += (s, e) =>
             {
@@ -166,6 +169,7 @@ namespace imgsaver
                 UpdateDiagLogIndicator();
                 InitializeSnowOverlay();
                 ApplyBrowserTheme();
+                SyncFloatingTabSwitcher();
             };
 
             BrowserDiagnosticLogger.StateChanged += _ => UpdateDiagLogIndicator();
@@ -424,6 +428,7 @@ namespace imgsaver
             }
 
             UpdateAutoQuickPasteToggleUI();
+            SyncFloatingTabSwitcher();
             BrowserDiagnosticLogger.SetLogging(_currentSettings.RecordDiagnosticLog, this);
             UpdateDiagLogIndicator();
 
@@ -522,6 +527,135 @@ namespace imgsaver
             ToggleAutoQuickPasteGlobally();
         }
 
+        private void BtnLockAutoPinTab_Click(object sender, RoutedEventArgs e)
+        {
+            if (BrowserTabs.SelectedItem is not TabItem current) return;
+
+            if (_autoPinTargetTab == current)
+            {
+                _autoPinTargetTab = null;
+                if (TxtLockAutoPinTabIcon != null) TxtLockAutoPinTabIcon.Opacity = 0.45;
+                if (BtnLockAutoPinTab != null) BtnLockAutoPinTab.ToolTip = "قفل پین ۱ و ۲ روی این تب (غیرفعال)";
+            }
+            else
+            {
+                _autoPinTargetTab = current;
+                if (TxtLockAutoPinTabIcon != null) TxtLockAutoPinTabIcon.Opacity = 1.0;
+                if (BtnLockAutoPinTab != null) BtnLockAutoPinTab.ToolTip = $"پین ۱ و ۲ قفل شد روی تب: {current.Header}";
+            }
+        }
+
+        public WebView2? GetAutoPinTargetBrowser()
+        {
+            if (_autoPinTargetTab != null && BrowserTabs.Items.Contains(_autoPinTargetTab) && TryGetTabState(_autoPinTargetTab, out var state))
+            {
+                return state.ActiveWebView ?? state.PrimaryWebView;
+            }
+            _autoPinTargetTab = null;
+            if (TxtLockAutoPinTabIcon != null) TxtLockAutoPinTabIcon.Opacity = 0.45;
+
+            int targetTabNum = _currentSettings?.AutoPinTargetTabNumber ?? 0;
+            if (targetTabNum > 0 && targetTabNum <= BrowserTabs.Items.Count)
+            {
+                if (BrowserTabs.Items[targetTabNum - 1] is TabItem numTab && TryGetTabState(numTab, out var numState))
+                    return numState.ActiveWebView ?? numState.PrimaryWebView;
+            }
+
+            return GetCurrentBrowser();
+        }
+
+        public void SyncFloatingTabSwitcher()
+        {
+            if (_currentSettings == null || !_currentSettings.ShowFloatingTabSwitcher || !IsLoaded || !IsVisible)
+            {
+                if (_floatingTabSwitcher != null)
+                {
+                    _floatingTabSwitcher.Close();
+                    _floatingTabSwitcher = null;
+                }
+                return;
+            }
+
+            if (_floatingTabSwitcher == null || !_floatingTabSwitcher.IsLoaded)
+            {
+                _floatingTabSwitcher = new FloatingTabSwitcherWindow(this);
+                _floatingTabSwitcher.Closed += (_, _) => _floatingTabSwitcher = null;
+                _floatingTabSwitcher.Show();
+            }
+
+            _floatingTabSwitcher.ApplyVisualSettings(
+                _currentSettings.FloatingTabSwitcherScale,
+                _currentSettings.QuickSwitchTabA,
+                _currentSettings.QuickSwitchTabB,
+                BrowserTabs.SelectedIndex + 1,
+                _currentSettings.FloatingTabSwitcherOffsetX,
+                _currentSettings.FloatingTabSwitcherOffsetY);
+        }
+
+        public void RepositionFloatingTabSwitcher()
+        {
+            if (_floatingTabSwitcher == null || _currentSettings == null) return;
+            _floatingTabSwitcher.SyncPosition(_currentSettings.FloatingTabSwitcherOffsetX, _currentSettings.FloatingTabSwitcherOffsetY);
+        }
+
+        public void SaveFloatingTabSwitcherPosition(double offsetX, double offsetY)
+        {
+            if (_currentSettings == null) return;
+            _currentSettings.FloatingTabSwitcherOffsetX = Math.Max(8, offsetX);
+            _currentSettings.FloatingTabSwitcherOffsetY = Math.Max(40, offsetY);
+            _currentSettings.Save(CurrentProfile);
+        }
+
+        public void TriggerQuickTabSwitch(int direction)
+        {
+            int count = BrowserTabs.Items.Count;
+            if (count <= 1) return;
+
+            int tabA = _currentSettings?.QuickSwitchTabA ?? 1;
+            int tabB = _currentSettings?.QuickSwitchTabB ?? 2;
+            int currentOneBased = BrowserTabs.SelectedIndex + 1;
+
+            if (tabA >= 1 && tabA <= count && tabB >= 1 && tabB <= count && tabA != tabB)
+            {
+                int targetOneBased = (currentOneBased == tabA) ? tabB : tabA;
+                BrowserTabs.SelectedIndex = targetOneBased - 1;
+                _floatingTabSwitcher?.AnimateSwitchArrow(targetOneBased == tabA);
+            }
+            else
+            {
+                int next = (BrowserTabs.SelectedIndex + direction + count) % count;
+                BrowserTabs.SelectedIndex = next;
+                _floatingTabSwitcher?.AnimateSwitchArrow(direction < 0);
+            }
+
+            if (_currentSettings != null && _floatingTabSwitcher != null)
+            {
+                _floatingTabSwitcher.ApplyVisualSettings(
+                    _currentSettings.FloatingTabSwitcherScale,
+                    tabA, tabB,
+                    BrowserTabs.SelectedIndex + 1,
+                    _currentSettings.FloatingTabSwitcherOffsetX,
+                    _currentSettings.FloatingTabSwitcherOffsetY);
+            }
+        }
+
+        private void BrowserWindow_QuickTabPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                if (e.Key == Key.Right)
+                {
+                    TriggerQuickTabSwitch(1);
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Left)
+                {
+                    TriggerQuickTabSwitch(-1);
+                    e.Handled = true;
+                }
+            }
+        }
+
         private bool ProxySettingsChanged()
         {
             return (_currentSettings.ProxyMode ?? "system") != _previousProxyMode ||
@@ -589,6 +723,11 @@ namespace imgsaver
             {
                 _driftOverlayWindow.Close();
                 _driftOverlayWindow = null;
+            }
+            if (_floatingTabSwitcher != null)
+            {
+                _floatingTabSwitcher.Close();
+                _floatingTabSwitcher = null;
             }
             if (_snowOverlayWindow != null)
             {

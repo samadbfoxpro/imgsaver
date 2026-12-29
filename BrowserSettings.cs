@@ -46,6 +46,13 @@ namespace imgsaver
         public double TargetActionPinX { get; set; } = 100;
         public double TargetActionPinY { get; set; } = 220;
         public int AutoActionDelayMs { get; set; } = 450;
+        public int AutoPinTargetTabNumber { get; set; } = 0; // 0 = active tab, 1+ = specific 1-based tab
+        public bool ShowFloatingTabSwitcher { get; set; } = false;
+        public int FloatingTabSwitcherScale { get; set; } = 100; // 70..160
+        public int QuickSwitchTabA { get; set; } = 1;
+        public int QuickSwitchTabB { get; set; } = 2;
+        public double FloatingTabSwitcherOffsetX { get; set; } = 28;
+        public double FloatingTabSwitcherOffsetY { get; set; } = 130;
         public int MinImageWidth { get; set; } = 50;
         public int MinImageHeight { get; set; } = 50;
         public bool LockExactDimensions { get; set; } = false;

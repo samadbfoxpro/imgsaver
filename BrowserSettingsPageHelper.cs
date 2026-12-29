@@ -814,6 +814,41 @@ namespace imgsaver
             </div>
             <div class=""row"">
                 <div class=""row-info"">
+                    <h3>شماره تب هدف برای پین ۱ و ۲</h3>
+                    <p>تعیین اینکه پین ۱ و ۲ فقط روی کدام شماره تب عمل کنند (۰ = تب فعلی، ۱ = تب اول، ۲ = تب دوم و ...)</p>
+                </div>
+                <input type=""number"" id=""numAutoPinTargetTab"" min=""0"" max=""20"" value=""0"" onchange=""saveAllSettings()"" style=""width:68px;background:#09131E;color:#F8FAFC;border:1px solid #38BDF8;border-radius:6px;padding:4px 8px;text-align:center;"">
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>دکمه شناور تعویض سریع تب‌ها (استوانه‌ای)</h3>
+                    <p>نمایش دکمه استوانه‌ای قابل جابجایی روی صفحه برای جابجایی سریع بین تب‌ها (همراه با میانبر Ctrl+← / Ctrl+→)</p>
+                </div>
+                <label class=""switch"">
+                    <input type=""checkbox"" id=""chkShowFloatingTabSwitcher"" onchange=""saveAllSettings()"">
+                    <span class=""slider""></span>
+                </label>
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>سایز دکمه شناور تعویض تب</h3>
+                    <p>کوچک یا بزرگ کردن اندازه دکمه شناور روی صفحه (۷۰٪ تا ۱۶۰٪)</p>
+                </div>
+                <input type=""range"" id=""rngFloatingTabSwitcherScale"" min=""70"" max=""160"" value=""100"" onchange=""saveAllSettings()"" style=""width:110px;accent-color:#38BDF8;"">
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
+                    <h3>سوئیچ سریع بین دو شماره تب</h3>
+                    <p>تعیین شماره دو تبی که دکمه شناور بین آن‌ها جابجا می‌شود (مثلاً تب ۱ ↔ تب ۲)</p>
+                </div>
+                <div style=""display:flex;align-items:center;gap:6px;"">
+                    <input type=""number"" id=""numQuickSwitchTabA"" min=""1"" max=""20"" value=""1"" onchange=""saveAllSettings()"" style=""width:54px;background:#09131E;color:#F8FAFC;border:1px solid #38BDF8;border-radius:6px;padding:4px;text-align:center;"">
+                    <span style=""color:#7DD3FC;font-weight:bold;"">⇄</span>
+                    <input type=""number"" id=""numQuickSwitchTabB"" min=""1"" max=""20"" value=""2"" onchange=""saveAllSettings()"" style=""width:54px;background:#09131E;color:#F8FAFC;border:1px solid #38BDF8;border-radius:6px;padding:4px;text-align:center;"">
+                </div>
+            </div>
+            <div class=""row"">
+                <div class=""row-info"">
                     <h3>میزان شفافیت پین‌های شناور (Opacity)</h3>
                     <p>تنظیم شفافیت پین‌های ۱ و ۲ از ۰٪ (نامرئی کامل) تا ۱۰۰٪ (کاملاً واضح)</p>
                 </div>
@@ -1104,6 +1139,11 @@ namespace imgsaver
                 ShowQuickPasteButton: document.getElementById('chkShowQuickPaste').checked,
                 EnableAutoQuickPaste: document.getElementById('chkEnableAutoQuickPaste').checked,
                 ShowAutoPastePins: document.getElementById('chkShowAutoPastePins').checked,
+                AutoPinTargetTabNumber: parseInt(document.getElementById('numAutoPinTargetTab').value) || 0,
+                ShowFloatingTabSwitcher: document.getElementById('chkShowFloatingTabSwitcher').checked,
+                FloatingTabSwitcherScale: parseInt(document.getElementById('rngFloatingTabSwitcherScale').value) || 100,
+                QuickSwitchTabA: parseInt(document.getElementById('numQuickSwitchTabA').value) || 1,
+                QuickSwitchTabB: parseInt(document.getElementById('numQuickSwitchTabB').value) || 2,
                 AutoPastePinsOpacity: parseInt(document.getElementById('rngPinsOpacity').value) || 100,
                 ShowFloatingRecordPlayer: document.getElementById('chkShowRecordPlayer').checked,
                 AutoFocusMiniClip: document.getElementById('chkAutoFocusMiniClip') ? document.getElementById('chkAutoFocusMiniClip').checked : true,
@@ -1200,6 +1240,11 @@ namespace imgsaver
             if (s.ShowQuickPasteButton !== undefined) document.getElementById('chkShowQuickPaste').checked = s.ShowQuickPasteButton;
             if (s.EnableAutoQuickPaste !== undefined) document.getElementById('chkEnableAutoQuickPaste').checked = s.EnableAutoQuickPaste;
             if (s.ShowAutoPastePins !== undefined) document.getElementById('chkShowAutoPastePins').checked = s.ShowAutoPastePins;
+            if (s.AutoPinTargetTabNumber !== undefined) document.getElementById('numAutoPinTargetTab').value = s.AutoPinTargetTabNumber;
+            if (s.ShowFloatingTabSwitcher !== undefined) document.getElementById('chkShowFloatingTabSwitcher').checked = s.ShowFloatingTabSwitcher;
+            if (s.FloatingTabSwitcherScale !== undefined) document.getElementById('rngFloatingTabSwitcherScale').value = s.FloatingTabSwitcherScale;
+            if (s.QuickSwitchTabA !== undefined) document.getElementById('numQuickSwitchTabA').value = s.QuickSwitchTabA;
+            if (s.QuickSwitchTabB !== undefined) document.getElementById('numQuickSwitchTabB').value = s.QuickSwitchTabB;
             if (s.AutoPastePinsOpacity !== undefined) {
                 document.getElementById('rngPinsOpacity').value = s.AutoPastePinsOpacity;
                 document.getElementById('lblPinsOpacityVal').innerText = s.AutoPastePinsOpacity + '%';

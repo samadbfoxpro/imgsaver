@@ -516,6 +516,15 @@
                             </Grid>
                         </Button>
 
+                        <!-- Lock Auto Pin 1 & 2 to a specific tab -->
+                        <Button x:Name="BtnLockAutoPinTab"
+                                Style="{StaticResource NavIconButton}"
+                                Margin="2,0,0,0"
+                                Click="BtnLockAutoPinTab_Click"
+                                ToolTip="قفل پین ۱ و ۲ روی این تب (وقتی از تب دیگر کپی می‌کنید، همچنان روی همین تب اجرا می‌شود)">
+                            <TextBlock x:Name="TxtLockAutoPinTabIcon" Text="📌" FontSize="12.5" Opacity="0.45" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Button>
+
                         <Button x:Name="BtnSplitView" Style="{StaticResource NavIconButton}" Margin="3,0,0,0" Click="BtnSplitView_Click" ToolTip="نمای دوگانه (Ctrl+Shift+S)">
                             <Path Data="{StaticResource IconGallery}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="15" Height="15" Stretch="Uniform"/>
                         </Button>

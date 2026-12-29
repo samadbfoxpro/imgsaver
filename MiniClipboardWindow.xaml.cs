@@ -1413,28 +1413,7 @@ namespace imgsaver
                         UpdateState();
                         CheckAutoSaveTrigger();
 
-                        // If browser auto quick paste & action is enabled, forward prompt to active browser window
-                        try
-                        {
-                            int activeBrowserCount = 0;
-                            foreach (System.Windows.Window win in System.Windows.Application.Current.Windows)
-                            {
-                                if (win is BrowserWindow bw && bw.IsLoaded)
-                                {
-                                    activeBrowserCount++;
-                                    AppLogManager.Log("Bridge", "ارسال پرامپت به پنجره مرورگر", $"ارسال پرامپت به مرورگر جهت QuickPaste (مرورگر #{activeBrowserCount})", "INFO");
-                                    _ = bw.ExecuteAutoQuickPasteAndActionAsync(text);
-                                }
-                            }
-                            if (activeBrowserCount == 0 && AppLogManager.IsRecording)
-                            {
-                                AppLogManager.Log("Bridge", "هیچ مرورگر فعالی یافت نشد", "هیچ پنجره BrowserWindow بازی برای دریافت پرامپت وجود ندارد.", "WARN");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            AppLogManager.Log("Bridge", "خطا در ارسال پرامپت به مرورگر", ex.Message, "ERROR");
-                        }
+                        ForwardPromptToBrowserAutoQuickPaste(text);
                     }
                 }
             }
@@ -2377,7 +2356,34 @@ namespace imgsaver
             TxtPositiveCheck.Foreground = new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#89D185"));
             UpdateState();
             CheckAutoSaveTrigger();
+            ForwardPromptToBrowserAutoQuickPaste(text);
             return true;
+        }
+
+        private void ForwardPromptToBrowserAutoQuickPaste(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            try
+            {
+                int activeBrowserCount = 0;
+                foreach (System.Windows.Window win in System.Windows.Application.Current.Windows)
+                {
+                    if (win is BrowserWindow bw && bw.IsLoaded)
+                    {
+                        activeBrowserCount++;
+                        AppLogManager.Log("Bridge", "ارسال پرامپت به پنجره مرورگر", $"ارسال پرامپت به مرورگر جهت QuickPaste (مرورگر #{activeBrowserCount})", "INFO");
+                        _ = bw.ExecuteAutoQuickPasteAndActionAsync(text);
+                    }
+                }
+                if (activeBrowserCount == 0 && AppLogManager.IsRecording)
+                {
+                    AppLogManager.Log("Bridge", "هیچ مرورگر فعالی یافت نشد", "هیچ پنجره BrowserWindow بازی برای دریافت پرامپت وجود ندارد.", "WARN");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogManager.Log("Bridge", "خطا در ارسال پرامپت به مرورگر", ex.Message, "ERROR");
+            }
         }
 
         private bool TryGetLatestExtraText(out string extraText, out string errorMessage)
